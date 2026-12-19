@@ -1,4 +1,5 @@
 import unittest
+from classification import PRIORITY, classify
 from collect import new_items, parse_feed
 from pipeline import build, read_csv, report_date, reviewed_reports, state_name
 
@@ -12,6 +13,8 @@ class TrackerTests(unittest.TestCase):
     def test_aliases(self):
         for name in ["TN", "T.N.", "Tamil-Nadu", "tamil nadu"]:
             self.assertEqual(state_name(name), "Tamil Nadu")
+        self.assertEqual(state_name("U.P."), "Uttar Pradesh")
+        self.assertEqual(state_name("Madhya-Pradesh"), "Madhya Pradesh")
         with self.assertRaises(ValueError):
             state_name("Unknown")
 
@@ -45,7 +48,45 @@ class TrackerTests(unittest.TestCase):
         self.assertIn("mission-portal", sources)
         included = {r["url"] for r in reports if not r["exclude_reason"]}
         self.assertEqual({r["url"] for group in sources.values() for r in group}, included)
-        self.assertEqual(sum(r["report_count"] for r in rows), len(included))
+        for group in sources.values():
+            self.assertEqual(len(group), len({r["url"] for r in group}))
+
+    def test_two_decisions_in_one_report(self):
+        report = dict(self.review[0], event_id="one|two", reported="2025-01-09")
+        events = [dict(self.events[0], event_id=k) for k in ("one", "two")]
+        rows, sources = build([report], events)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(sources["one"], sources["two"])
+
+    def test_category_priority(self):
+        for i, category in enumerate(PRIORITY):
+            matches = "|".join(reversed(PRIORITY[i:]))
+            result = classify(dict(categories=matches, evidence="proposal", status=""))
+            self.assertEqual(result["category"], category)
+
+    def test_evidence_and_status(self):
+        event = dict(categories="Deployment", evidence="proposal|pilot", status="Paused")
+        self.assertEqual(classify(event), dict(category="Deployment", stage_id=4,
+                                               stage="Pilot", status="Paused"))
+        for code in ("", "launched", "expected", "planned_approval"):
+            with self.assertRaises(ValueError):
+                classify(dict(event, evidence=code))
+        with self.assertRaises(ValueError):
+            classify(dict(event, categories="Policy|Unclear"))
+
+    def test_sample_decisions(self):
+        rows, _ = build(read_csv("reports.csv"), self.events)
+        indexed = {row["event_id"]: row for row in rows}
+        for key, category, stage in [
+            ("odisha-tools", "Oversight", "Approved"),
+            ("agri-approval", "Policy", "Approved"),
+            ("microsoft-mou", "MoU", "Initiated"),
+            ("assam-lab", "Infrastructure", "Announced"),
+            ("forest-pilot", "Deployment", "Pilot"),
+            ("crimeos-announcement", "Deployment", "Operational")
+        ]:
+            self.assertEqual((indexed[key]["category"], indexed[key]["stage"]), (category, stage))
+        self.assertEqual(indexed["mumbai-cameras"]["status"], "Pause reported")
 
     def test_publisher_date(self):
         reports = reviewed_reports(self.feed, self.review)

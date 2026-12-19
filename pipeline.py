@@ -90,12 +90,13 @@ def build(reports, events):
         raise ValueError("Missing or repeated event ID")
     groups = defaultdict(list)
     for row in reports:
-        key = row["event_id"]
         if row["exclude_reason"]:
             continue
-        if key not in details:
-            raise ValueError(f"Unknown event: {key}")
-        groups[key].append(row)
+        keys = {key.strip() for key in row["event_id"].split("|")}
+        for key in keys:
+            if key not in details:
+                raise ValueError(f"Unknown event: {key}")
+            groups[key].append(row)
 
     rows, sources = [], {}
     for key, event in details.items():
@@ -125,7 +126,7 @@ def main():
     data = dict(rows=rows, sources=sources, notes=notes, stages=STAGES, categories=PRIORITY)
     payload = json.dumps(data, ensure_ascii=False, indent=2)
     (WEB / "data.js").write_text(f"const tracker = {payload};\n", encoding="utf-8")
-    used = sum(len(group) for group in sources.values())
+    used = sum(bool(report["event_id"]) for report in reports)
     print(f"{len(reports)} checked, {len(reports) - used} excluded, {used} reports, {len(rows)} actions")
 
 

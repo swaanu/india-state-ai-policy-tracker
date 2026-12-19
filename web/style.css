@@ -11,7 +11,7 @@ header{background:#103635;color:white}
 .brand span{font-weight:400;color:#bddad2}
 .download{font-size:14px;border:1px solid #729592;padding:8px 15px;border-radius:6px;text-decoration:none;color:white}
 .download:hover{background:#29534d}
-.intro{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;padding:38px 0;gap:48px}
+.intro{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;padding:25px 0;gap:48px}
 small{font-size:11px;text-transform:uppercase;letter-spacing:1.7px;font-weight:bold;color:var(--green)}
 h1{font:normal clamp(39px,4.6vw,65px)/1.08 Georgia,serif;letter-spacing:-.055em;margin:9px 0 12px}
 p{color:var(--muted);margin:0}
@@ -25,7 +25,7 @@ button:disabled{color:#677672;cursor:default;text-decoration:none}
 #about{margin-top:13px}
 .plot{border-left:1px solid #cbd5cc;padding:7px 0 7px 32px}
 #bars{margin-top:10px}
-.plot-label,.bar{display:grid;align-items:center;grid-template-columns:94px minmax(25px,1fr) 69px 68px;gap:9px;text-align:right}
+.plot-label,.bar{display:grid;align-items:center;grid-template-columns:119px minmax(25px,1fr) 69px 68px;gap:9px;text-align:right}
 .plot-label b{white-space:nowrap}
 .plot-label{font-size:13px;color:var(--muted)}
 .plot-label small{grid-column:span 2;text-align:left}
@@ -35,7 +35,7 @@ button:disabled{color:#677672;cursor:default;text-decoration:none}
 .columns{display:grid;grid-template-columns:150px 1fr 150px 102px;gap:24px;padding:12px 0;color:#536965;border-top:2px solid var(--ink);font-size:11px;letter-spacing:.85px;text-transform:uppercase;font-weight:bold}
 .columns span:last-child{text-align:right}
 .links p{padding:4px 0 10px;font-size:15px;color:var(--ink);border-bottom:1px solid #cfdbd3}
-.bar{width:100%;padding:8px 0;color:var(--ink);font-weight:500}
+.bar{width:100%;padding:5px 0;color:var(--ink);font-weight:500}
 .bar b{text-align:right}
 .track,.track span{display:block;height:7px;border-radius:2px}
 .track{background:#bed6cc;margin-bottom:10px}
@@ -62,6 +62,7 @@ h2{font-size:19px;letter-spacing:-.4px;line-height:1.35;margin:0}
 .action p{font-size:15px;margin-top:6px}
 .tags{display:grid;justify-items:start;gap:6px;color:var(--muted)}
 .tags span:first-child{font-size:13px;background:#dfede6;color:#165e51;padding:3px 9px;border-radius:5px;font-weight:600}
+.flag{color:#8b440a;font-weight:bold}
 .expand{text-align:right;color:var(--green);font-weight:bold}
 .expand:after{content:'＋';margin-left:5px}
 details[open] .expand:after{content:'−'}
@@ -70,7 +71,7 @@ details[open] .expand:after{content:'−'}
 .links a+a{border-top:1px solid #cfdbd3}
 .links a:hover span{text-decoration:underline}
 .empty,footer{padding:32px 0;color:var(--muted)}
-dialog{max-width:min(530px,92%);background:var(--beige);color:var(--ink);border:none;border-radius:10px;padding:30px}
+dialog{max-height:90vh;max-width:min(530px,92%);background:var(--beige);color:var(--ink);border:none;border-radius:10px;padding:30px}
 dialog p{margin-top:16px}
 dialog form{float:right}
 dialog::backdrop{background:#112b2b99}
