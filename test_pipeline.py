@@ -87,6 +87,7 @@ class TrackerTests(unittest.TestCase):
             ("forest-pilot", "Deployment", "Pilot"),
             ("bihar-bhashini", "MoU", "Initiated"),
             ("bihar-krishi-radio", "Deployment", "Announced"),
+            ("bihar-ai-mission", "Policy", "Approved"),
             ("crimeos-announcement", "Deployment", "Operational")
         ]:
             self.assertEqual((indexed[key]["category"], indexed[key]["stage"]), (category, stage))

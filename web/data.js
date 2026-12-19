@@ -43,6 +43,20 @@ const tracker = {
       "event_id": "crimeos-announcement"
     },
     {
+      "state": "Bihar",
+      "title": "Cabinet approves the Bihar AI Mission",
+      "date": "2025-11-25",
+      "source": "Dainik Jagran",
+      "source_url": "https://www.jagran.com/bihar/patna-city-bihar-ai-hub-state-to-establish-artificial-intelligence-mission-40051528.html",
+      "summary": "The Bihar Artificial Intelligence Mission will help set state AI policy and plan centres of excellence with industry and research partners.",
+      "category": "Policy",
+      "stage_id": 2,
+      "stage": "Approved",
+      "status": "",
+      "report_count": 2,
+      "event_id": "bihar-ai-mission"
+    },
+    {
       "state": "Assam",
       "title": "Assam signs an AI agreement with Google",
       "date": "2025-11-12",
@@ -565,6 +579,20 @@ const tracker = {
         "headline": "उप-मुख्यमंत्री विजय सिन्हा ने AI आधारित कृषि रेडियो प्रणाली की शुरुआत की, किसानों को मिलेगी जल्द व सटीक जानकारी",
         "url": "https://www.timesnowhindi.com/cities/patna-news/bihar-deputy-cm-vijay-sinha-launches-ai-based-digital-agriculture-radio-service-for-farmers-article-152914766"
       }
+    ],
+    "bihar-ai-mission": [
+      {
+        "source": "Dainik Jagran",
+        "date": "2025-11-25",
+        "headline": "नीतीश कैबिनेट का फैसला: बिहार बनेगा AI का हब, आर्टिफिशियल इंटेलिजेंस मिशन की होगी स्थापना",
+        "url": "https://www.jagran.com/bihar/patna-city-bihar-ai-hub-state-to-establish-artificial-intelligence-mission-40051528.html"
+      },
+      {
+        "source": "The Economic Times",
+        "date": "2025-11-26",
+        "headline": "Bihar cabinet’s first meeting sets five-day special session, approves AI mission and new investment panels",
+        "url": "https://economictimes.indiatimes.com/articleshow/125572010.cms"
+      }
     ]
   },
   "notes": {
@@ -588,7 +616,8 @@ const tracker = {
     "kumbh-cameras": "The reports establish use during the event. They do not measure whether the system prevented harm or remained in use afterwards.",
     "ai-pragya": "The programme’s training target is separate from the number of people who completed a session.",
     "bihar-bhashini": "The two reports cover the same signing. Neither confirms that landowners could access converted records.",
-    "bihar-krishi-radio": "Both reports explain how to download the radio app. They describe AI answers as a future feature, so the entry records the announcement."
+    "bihar-krishi-radio": "Both reports explain how to download the radio app. They describe AI answers as a future feature, so the entry records the announcement.",
+    "bihar-ai-mission": "The cabinet approved the mission on 25 November. The proposed centres are part of that decision. Neither report confirms that a centre opened."
   },
   "stages": [
     "Announced",
