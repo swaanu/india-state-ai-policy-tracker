@@ -13,6 +13,8 @@ class TrackerTests(unittest.TestCase):
     def test_aliases(self):
         for name in ["TN", "T.N.", "Tamil-Nadu", "tamil nadu"]:
             self.assertEqual(state_name(name), "Tamil Nadu")
+        for name in ["Bihar", "bihar", "BR", "B.R.", "बिहार"]:
+            self.assertEqual(state_name(name), "Bihar")
         self.assertEqual(state_name("U.P."), "Uttar Pradesh")
         self.assertEqual(state_name("Madhya-Pradesh"), "Madhya Pradesh")
         with self.assertRaises(ValueError):

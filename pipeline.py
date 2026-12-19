@@ -16,6 +16,7 @@ STATES = {
     "maharashtra": "Maharashtra", "mh": "Maharashtra", "maha": "Maharashtra",
     "tamilnadu": "Tamil Nadu", "tn": "Tamil Nadu",
     "assam": "Assam", "as": "Assam",
+    "bihar": "Bihar", "br": "Bihar", "बिहार": "Bihar",
     "madhyapradesh": "Madhya Pradesh", "mp": "Madhya Pradesh",
     "uttarpradesh": "Uttar Pradesh", "up": "Uttar Pradesh"
 }
