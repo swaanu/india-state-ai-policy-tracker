@@ -1,11 +1,12 @@
 import unittest
-from collect import parse_feed
-from pipeline import build, read_csv, report_date, state_name
+from collect import new_items, parse_feed
+from pipeline import build, read_csv, report_date, reviewed_reports, state_name
 
 
 class TrackerTests(unittest.TestCase):
     def setUp(self):
-        self.reports = read_csv("reports.csv")
+        self.feed = read_csv("rss.csv")
+        self.review = read_csv("review.csv")
         self.events = read_csv("events.csv")
 
     def test_aliases(self):
@@ -20,30 +21,51 @@ class TrackerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 report_date(date)
 
-    def test_duplicate_url(self):
-        expected = build(self.reports, self.events)
-        self.assertEqual(build(self.reports + [self.reports[0]], self.events), expected)
+    def test_duplicate_link(self):
+        article = self.review[0]
+        duplicate = dict(article, url=article["url"] + "?utm_source=email#content")
+        self.assertEqual(len(reviewed_reports([], [article, duplicate])), 1)
+
+    def test_conflicting_decisions(self):
+        article = self.review[0]
+        with self.assertRaises(ValueError):
+            reviewed_reports([], [article, dict(article, event_id="other")])
 
     def test_state_conflict(self):
-        self.reports[0]["state"] = "Odisha"
+        self.review[0]["state"] = "Odisha"
         with self.assertRaises(ValueError):
-            build(self.reports, self.events)
+            build(reviewed_reports(self.feed, self.review), self.events)
 
     def test_event_groups(self):
-        rows, sources = build(self.reports, self.events)
-        self.assertEqual(len(rows), 10)
-        self.assertEqual(sum(row["report_count"] for row in rows), 18)
+        reports = reviewed_reports(self.feed, self.review)
+        rows, sources = build(reports, self.events)
+        self.assertEqual(len(rows), len(self.events))
         self.assertEqual(len(sources["crimeos-announcement"]), 3)
         self.assertEqual(sources["odisha-policy"][0]["date"], "2025-05-28")
         self.assertIn("mission-portal", sources)
-        self.assertEqual(len({r["url"] for group in sources.values() for r in group}), 18)
+        included = {r["url"] for r in reports if not r["exclude_reason"]}
+        self.assertEqual({r["url"] for group in sources.values() for r in group}, included)
+        self.assertEqual(sum(r["report_count"] for r in rows), len(included))
+
+    def test_publisher_date(self):
+        reports = reviewed_reports(self.feed, self.review)
+        health = next(r for r in reports if r["rss_id"] == "R099")
+        self.assertEqual(health["reported"], "2025-09-16")
+        self.assertEqual(health["rss_date"], "2025-09-17")
+
+    def test_unreviewed_items(self):
+        saved = reviewed_reports(self.feed, self.review)
+        self.feed.append({"rss_id": "R999", "headline": "New story"})
+        self.assertEqual(saved, reviewed_reports(self.feed, self.review))
 
     def test_rss(self):
         xml = b"""<rss><channel><item><title>Example - News</title><source>News</source>
+        <link>https://example.org/article</link>
         <pubDate>Wed, 28 May 2025 21:00:00 GMT</pubDate></item><item/></channel></rss>"""
         first, second = parse_feed(xml, "Odisha")
         self.assertEqual(first[1:3], ["Example", "2025-05-29"])
         self.assertEqual(second[2], "")
+        self.assertEqual(len(list(new_items([], [first, first, second]))), 1)
 
 
 if __name__ == "__main__":
