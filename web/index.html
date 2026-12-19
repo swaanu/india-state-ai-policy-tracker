@@ -11,7 +11,7 @@
 <body>
 <header><div class="frame top">
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#edac59" d="M0 1h30L20 9H0z"/><path fill="#9acfc0" d="M0 11h24l-10 8H0z"/><path fill="white" d="M0 21h16L6 29H0z"/></svg>State policy <span>/ &nbsp; India</span></div>
-  <a class="download" href="state_ai.csv" title="Download all actions" download><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>Download CSV</a>
+  <button type="button" class="download" id="export-csv" title="Download matching actions as CSV"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg><span id="export-label">Download CSV</span></button>
 </div></header>
 <main class="frame">
 <section class="intro">
@@ -22,6 +22,13 @@
   <div class="plot">
     <div class="plot-label"><small>Full sample</small><b>Reports</b><b>Actions</b></div>
     <div id="bars"></div>
+  </div>
+</section>
+<section class="summary-grid" aria-label="Pipeline funnel and category-stage breakdown">
+  <div class="funnel" id="funnel"></div>
+  <div class="matrix-wrap">
+    <div class="matrix-head"><small>Category × Stage (click any cell to filter)</small></div>
+    <table class="matrix" id="matrix"></table>
   </div>
 </section>
 <section aria-label="Explore actions">
@@ -36,7 +43,7 @@
   <div class="columns" aria-hidden="true"><span>State / Report date</span><span>What happened</span><span>Category / Stage</span><span>Sources</span></div>
   <div id="results"></div>
 </section>
-<footer>Each date is the earliest report included for that action. Download CSV saves the full sample.</footer>
+<footer>Each date is the earliest report included for that action. Download CSV exports the currently filtered view.</footer>
 </main>
 <dialog id="method" aria-labelledby="method-title">
   <form method="dialog"><button aria-label="Close">Close ×</button></form>
@@ -45,7 +52,7 @@
   <p>The five stages are Announced, Approved, Initiated, Pilot and Operational. A speech can establish intent. Approval requires a formal decision. A launch alone does not establish use. A pause appears separately.</p>
   <p>The category filter shows totals for the full sample. A policy with a funding figure counts once under Policy. Budget covers separate funding decisions.</p>
   <p>Two newspapers covered Odisha’s cabinet approval on consecutive days. That counts once. The state later opened the AI Mission portal, which gets a separate entry.</p>
-  <p>Google News RSS and targeted searches supplied leads. Each selected report links to its publisher. Dates follow the earliest report included for each action. Different outlets sometimes carry the same wire copy.</p>
+  <p>Google News RSS and targeted searches supplied leads. Automated state/date blocking with TF-IDF + Union-Find deduplicates raw RSS candidates; editorial review confirms final event IDs. Each selected report links to its publisher.</p>
   <p>The sample covers seven states across six regions. Bihar and Odisha both represent the East. English-language coverage and the choice of articles affect the totals. They cannot tell us which state has done the most.</p>
 </dialog>
 </body>
