@@ -6,6 +6,8 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from classification import PRIORITY, STAGES, classify
+
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 WEB = ROOT / "web"
@@ -100,12 +102,12 @@ def build(reports, events):
         articles = sorted(groups[key], key=lambda r: (r["reported"], r["source"]))
         if len({r["state"] for r in articles}) != 1:
             raise ValueError(f"Missing reports or conflicting states: {key}")
-        if not all(event[k] for k in ("title", "summary", "category", "stage")):
+        if not all(event[k] for k in ("title", "summary", "categories", "evidence")):
             raise ValueError(f"Check event details: {key}")
         lead = articles[0]
         rows.append(dict(state=lead["state"], title=event["title"], date=lead["reported"],
                          source=lead["source"], source_url=lead["url"], summary=event["summary"],
-                         category=event["category"], stage=event["stage"],
+                         **classify(event),
                          report_count=len(articles), event_id=key))
         sources[key] = [dict(source=r["source"], date=r["reported"], headline=r["headline"],
                              url=r["url"]) for r in articles]
@@ -120,7 +122,7 @@ def main():
     WEB.mkdir(exist_ok=True)
     write_csv(DATA / "reports.csv", reports)
     write_csv(WEB / "state_ai.csv", rows)
-    data = dict(rows=rows, sources=sources, notes=notes)
+    data = dict(rows=rows, sources=sources, notes=notes, stages=STAGES, categories=PRIORITY)
     payload = json.dumps(data, ensure_ascii=False, indent=2)
     (WEB / "data.js").write_text(f"const tracker = {payload};\n", encoding="utf-8")
     used = sum(len(group) for group in sources.values())
