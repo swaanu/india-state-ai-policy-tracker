@@ -1,7 +1,6 @@
 # India State AI Policy Tracker (2025)
 
-**Author:** Swaraj  
-**Context:** Work test submission for **Special Projects Fellow (Data Analysis & Engineering)** at **Secure AI Futures Lab (SAFL)**
+**Author:** Swaraj
 
 I built this tracker to collect, verify, and normalize news on AI-related policy activity across Indian states in 2025 — from cabinet approvals and oversight directives to institutional MoUs, infrastructure proposals, and public-sector deployments — and present it in a static webpage backed by a reproducible Python pipeline.
 
