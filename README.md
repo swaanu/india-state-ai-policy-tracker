@@ -1,146 +1,124 @@
 # India State AI Policy Tracker (2025)
 
-**Author:** Swaraj
+**Author**  Swaraj
 
-I built this tracker to collect, verify, and normalize news on AI-related policy activity across Indian states in 2025 — from cabinet approvals and oversight directives to institutional MoUs, infrastructure proposals, and public-sector deployments — and present it in a static webpage backed by a reproducible Python pipeline.
+The tracker groups **40 reports into 22 distinct actions across seven Indian states**. Each row describes one step a state agency took or proposed during 2025. Five actions have only one source. The [analysis](ANALYSIS.md) lists them for follow-up.
 
-**Current sample:** **34 included reports** (from **37** reviewed) grouped into **19 distinct state actions** across **6 Indian states**.
+- [Action dataset](web/state_ai.csv) with dates, stages and direct publisher links
+- [Source log](data/reports.csv) with all 43 reviewed articles and reasons for the three exclusions
+- [Coding decisions](data/events.csv) with evidence and notes for each action
+- [Editing and hosting guide](START_HERE.txt)
 
-- [Download processed actions (`web/state_ai.csv`)](web/state_ai.csv)
-- [Inspect normalized source log (`data/reports.csv`)](data/reports.csv)
-- [Quick editing & deploy notes (`START_HERE.txt`)](START_HERE.txt)
+## Run the project
 
-## Quick start
-
-### View the dashboard locally
-Open `web/index.html` in any browser. You can filter by state, category, and stage, search by topic or news outlet, sort newest/oldest first, expand any action to inspect its underlying source URLs and classification note, and download the full `web/state_ai.csv` file.
-
-### Rebuild and run checks
-Everything runs on the **Python 3.10+ standard library** — no external packages or API keys are needed to rebuild from the checked-in inputs:
+Open `web/index.html` locally to inspect the saved tracker. To rebuild from the saved inputs, use Python 3.10 or later from the project root. The build and tests use the standard library and work offline.
 
 ```bash
 python pipeline.py
 python -m unittest -v
 ```
 
-- `python pipeline.py` validates `data/rss.csv`, `data/review.csv`, and `data/events.csv`, applies state/date/URL normalization, resolves categories and progression stages, and regenerates `data/reports.csv`, `web/state_ai.csv`, and `web/data.js`.
-- `python -m unittest -v` runs the 13 automated tests in `test_pipeline.py` (state aliases, strict date validation, duplicate/conflicting URL checks, multi-event mapping, category precedence, evidence-stage rules, and RSS parsing).
+The expected build result is `43 checked, 3 excluded, 40 reports, 22 actions`. The 16 tests cover aliases, invalid dates, conflicting records, exclusions, evidence rules, grouping, feed parsing and agreement between the reviewed inputs and the published outputs.
 
-### Optional: Collect fresh RSS leads
-```bash
-python collect.py
-```
-Fetches Google News India RSS (`hl=en-IN`, `gl=IN`) results for 2025 state + AI governance queries and appends unseen links to `data/rss.csv` with sequential `R###` IDs. Unreviewed RSS hits never enter the dashboard automatically; each article must first be checked in `data/review.csv` and linked to an entry in `data/events.csv`.
-
-### Deployment
-`netlify.toml` runs `python pipeline.py` and publishes `web/`. Production builds rely strictly on checked-in snapshots rather than making live feed calls during deploy.
-
-## Repository layout
-
-| File / Folder | Purpose |
+| File | Role |
 | --- | --- |
-| `collect.py` | Pulls Google News India RSS leads per state (IST dates) and appends unseen URLs to `data/rss.csv` |
-| `pipeline.py` | Normalizes states, dates, and URLs; validates review records; groups by `event_id`; writes CSV and JS exports |
-| `classification.py` | Enforces the 6-category priority order, 5-stage evidence mapping, and interruption `status` checks |
-| `test_pipeline.py` | 13 unit tests covering normalization, deduplication, classification rules, and sample sanity checks |
-| `data/rss.csv` | Saved RSS lead pool (**302** unique links collected across two passes) |
-| `data/review.csv` | Reviewed article log (**37** checked articles with `event_id` mappings or explicit `exclude_reason`s) |
-| `data/events.csv` | **19** canonical state actions with candidate categories, evidence codes, status flags, summaries, and notes |
-| `data/reports.csv` | Generated normalized source log (including excluded items and RSS vs. publisher date records) |
-| `web/` | Static dashboard (`index.html`, `style.css`, `app.js`), generated `data.js`, and `state_ai.csv` export |
+| `collect.py` | Optional Google News India RSS collection |
+| `data/rss.csv` | Saved candidate links, headlines, outlets and feed dates |
+| `data/review.csv` | Publisher URLs, dates and inclusion decisions |
+| `data/events.csv` | One row per milestone, with candidate categories and evidence codes |
+| `pipeline.py` | Normalises articles, checks links and groups reports by action |
+| `classification.py` | Selects one category and the highest supported stage |
+| `analysis.py` | Counts distinct sources, actions by state and stage, and single-source entries |
+| `test_pipeline.py` | Offline checks, including the three Bihar cases |
+| `data/reports.csv`, `ANALYSIS.md` | Generated source log and summary tables |
+| `web/state_ai.csv`, `web/data.js` | Generated action export and site data |
+| `web/index.html`, `web/app.js`, `web/style.css` | Existing static page, interactions and styles |
 
-## State sampling & coverage
+## Why these states
 
-Instead of scraping noisy, uneven coverage across all 28 states, I chose a **purposive regional sample** with **one state per region** so every record could be read, dated, and verified against primary publisher pages:
+Maharashtra, Odisha and Tamil Nadu received the most search time. They offered contrasting examples in agriculture, departmental oversight, schools and health care. Assam, Madhya Pradesh and Uttar Pradesh broadened the sample to the Northeast, Central and North regions. Bihar adds a second eastern state and a closer look at how Hindi reporting describes the difference between a product launch and a proposed feature.
 
-| Region | State | Included Reports | Actions | Collection Pass |
+| Region | State | Included reports | Actions | Search approach |
 | --- | --- | ---: | ---: | --- |
-| West | Maharashtra | 10 | 5 | Pass 1 (initial deep pass) |
-| East | Odisha | 7 | 4 | Pass 1 (initial deep pass) |
-| South | Tamil Nadu | 7 | 4 | Pass 1 (initial deep pass) |
-| Northeast | Assam | 4 | 2 | Pass 2 (regional expansion) |
-| Central | Madhya Pradesh | 3 | 2 | Pass 2 (regional expansion) |
-| North | Uttar Pradesh | 3 | 2 | Pass 2 (regional expansion) |
-| **Total** | **6 states** | **34** | **19** | |
+| West | Maharashtra | 10 | 5 | First pass |
+| East | Odisha | 7 | 4 | First pass |
+| South | Tamil Nadu | 7 | 4 | First pass |
+| Northeast | Assam | 4 | 2 | Second pass |
+| Central | Madhya Pradesh | 3 | 2 | Second pass |
+| North | Uttar Pradesh | 3 | 2 | Second pass |
+| East | Bihar | 6 | 3 | Targeted Hindi and English searches |
+| **Total** | **7 states** | **40** | **22** | |
 
-Maharashtra, Odisha, and Tamil Nadu received more search time in the first pass than Assam, Madhya Pradesh, and Uttar Pradesh in the second. Because of that — and because English-language press coverage varies by state — these numbers show what was captured in this sample, **not** a ranking of state AI policy activity.
+The sample covers six regions. Unequal search time, two eastern states and greater visibility for English-language reporting make it unsuitable for ranking states or estimating national activity.
 
-## Editorial boundaries, taxonomy & stage rules
+## Sources and collection
 
-State tech headlines often treat AI announcements loosely. I separated inclusion decisions from classification rules so every call in the dataset is explicit and auditable.
+Google News RSS provides dated leads without an API key. The saved feed contains 302 distinct URLs across the original six states. The optional command `python collect.py` searches all seven states now. It appends unseen URLs and converts feed timestamps to Indian Standard Time. The search combines the state name, AI or artificial intelligence, and government, cabinet or budget terms within the 2025 window.
 
-### 1. Where I drew the inclusion line
-An item is included only if reporting establishes a concrete state-government action (cabinet policy or mission decision, procurement/oversight rule, budget allocation, signed MoU, infrastructure proposal/launch, or public-sector deployment/training).
+Targeted searches supplied official notices, specialist reporting, partner announcements and regional-language coverage. Of the 43 reviewed articles, 13 link to saved RSS IDs and 30 came from direct searches. The 40 included reports split into 12 RSS-linked and 28 direct, including all six Bihar articles. The 302 leads are a candidate pool. Only the articles in the review log received an inclusion decision.
 
-Three reviewed articles stay in `data/reports.csv` with explicit exclusion reasons so borderline decisions remain visible:
-- **Tamil Nadu budget language-tech line (South First, 14 Mar 2025):** Mentions ₹5 crore for language technology without specifying how much, if any, goes to AI.
-- **Odisha *Ama Sathi* WhatsApp chatbot (The New Indian Express, 26 Sep 2025):** Describes a 120-service WhatsApp bot without stating whether it uses AI.
-- **Odisha regional AI conference preview (PIB, 17 Dec 2025, `R052`):** Previews an upcoming conference with no new state AI decision.
+The collector reads feed metadata. Article selection, interpretation, grouping and evidence coding are editorial steps recorded in the input CSVs. The build never infers approval from a headline. New feed hits cannot enter the output until a review row links them to an event.
 
-### 2. Category priority (`classification.py`)
-A single announcement often spans multiple categories (e.g., an agricultural AI policy that also cites an outlay, or an MoU proposing future centres). Rather than forcing an arbitrary single tag in raw input or double-counting actions, `data/events.csv` lists all applicable `|`-separated categories and `classification.py` picks one winner in fixed priority order:
+## Inclusion and deduplication
 
-| Priority | Category | Qualifying action | Example in dataset |
+Include a dated report that identifies a state authority, a specific AI application or decision, and a concrete step such as a proposal, order, agreement, trial or service. A general speech about AI falls outside the scope.
+
+Three reports remain visible in the source log with exclusion reasons. Tamil Nadu’s ₹5 crore language technology line lacked a separate AI amount. Coverage of Odisha’s Ama Sathi chatbot did not establish AI use. An Odisha conference preview contained no new government decision.
+
+1. **Normalise the publisher link.** Require a direct HTTPS link. Reject Google News redirects, strip fragments and remove common tracking parameters. Identical rows collapse. Conflicting decisions for the same URL stop the build.
+2. **Match state, initiative and milestone.** Give reports of the same action the same `event_id`. Odisha’s cabinet approval on 28–29 May appears once. Its December portal launch has a separate ID. A report covering two steps can list two IDs separated by a vertical bar. Counts of reports use unique URLs.
+3. **Resolve the state and date.** Aliases such as UP, U.P. and Uttar-Pradesh resolve to Uttar Pradesh. BR and बिहार resolve to Bihar. Missing or approximate publisher dates, invalid days, years outside 2025 and conflicting state assignments stop the build. The earliest included publisher date sets the action date. The outlet name breaks ties.
+4. **Keep the evidence trail.** The source log preserves the RSS date separately. For the Tamil Nadu hospital panel, ET Enterprise AI shows 16 September while its feed shows 17 September. DT Next reported the panel on 15 September, which sets the row date.
+
+## Category and stage
+
+Each action takes the first applicable category in this order. Candidate labels remain in the coding file.
+
+| Priority | Category | What qualifies | Example |
 | ---: | --- | --- | --- |
-| 1 | `Oversight` | Binding rule, restriction, or review committee | Odisha restricting confidential data in external AI tools (`odisha-tools`); TN hospital AI review panel (`health-panel`) |
-| 2 | `Policy` | Cabinet policy, strategy, or mission decision | Maharashtra MahaAgri-AI 2025–29 (its ₹500 cr outlay stays under `Policy` rather than splitting into `Budget`) |
-| 3 | `Budget` | Standalone funding allocation, sanction, or release | *(0 standalone rows in current sample)* |
-| 4 | `MoU` | Cooperation agreement with industry/academic partners | Maharashtra–Microsoft 3-centre agreement (`microsoft-mou`); Assam–Google MoU (`assam-google`) |
-| 5 | `Infrastructure` | Physical facility, lab, or shared data platform | Coimbatore AI facility proposal (`coimbatore-plan`); TN TiNAI land-use platform (`tinai`) |
-| 6 | `Deployment` | Concrete public service, trial, or civil-servant training | Nagpur MahaCrimeOS (`crimeos-announcement`); MP forest alert pilot (`forest-pilot`) |
+| 1 | Oversight | Rule, restriction or review body | Odisha’s purchase and confidentiality directive |
+| 2 | Policy | State policy, strategy or mission | Bihar cabinet approval of the AI Mission |
+| 3 | Budget | Separate AI allocation, sanction or release | None in this sample |
+| 4 | MoU | Signed cooperation agreement | Bihar’s BHASHINI agreement for land records |
+| 5 | Infrastructure | Facility, lab or shared platform | Assam’s proposed deepfake lab |
+| 6 | Deployment | Service, field trial or training | Madhya Pradesh forest alerts |
 
-### 3. Evidence-based stages (not headline claims)
-Headlines routinely say "launched" when an initiative has only been proposed or signed on paper. `classification.py` assigns `stage` strictly from verified `evidence` codes in `data/events.csv`:
+Maharashtra’s agriculture policy includes a ₹500 crore outlay. The cabinet made one policy decision. A distinct release of funds would warrant a new record. An MoU to build a centre counts once under MoU until another report establishes a separate milestone.
 
-| Stage ID | Stage | Accepted `evidence` codes | How it works in practice |
-| ---: | --- | --- | --- |
-| 1 | `Announced` | `proposal` | Budget speech mention or intent without formal cabinet approval |
-| 2 | `Approved` | `approval`, `order` | Cabinet sign-off or departmental directive |
-| 3 | `Initiated` | `funds_released`, `signed`, `formed`, `started` | Signed MoU, committee formed, portal launch, or first training session |
-| 4 | `Pilot` | `pilot` | Bounded field trial (e.g., MP forest alerts in 5 divisions; TN SPARK school trial) |
-| 5 | `Operational` | `available`, `in_use` | Confirmed public access (`MahaVistaar`, `Safe Clicks`) or active operational use (23 police stations using `MahaCrimeOS`, not the 1,100-station target) |
+| Stage | Evidence codes | Minimum evidence |
+| --- | --- | --- |
+| 1. Announced | `proposal` | Specific stated intention |
+| 2. Approved | `approval`, `order` | Formal decision or directive |
+| 3. Initiated | `funds_released`, `signed`, `formed`, `started` | Documented first step |
+| 4. Pilot | `pilot` | Bounded trial |
+| 5. Operational | `available`, `in_use` | Confirmed access to the AI feature or actual use |
 
-Interruptions sit in a separate `status` field (`Pause reported`, `Paused`, or `Cancelled`) rather than erasing the last supported stage. For instance, Maharashtra's directive for AI cameras at Mumbai bars and liquor shops (`mumbai-cameras`) remains `Approved` with `status = Pause reported`, because officials put installation on hold without issuing a written cancellation order.
+The highest supported code sets the stage. Stage numbers indicate order only. A reported pause, formal pause or cancellation stays in a separate status field. Mumbai’s camera directive remains Approved with “Pause reported” because the report did not establish a written cancellation.
 
-## Pipeline engineering: sourcing, deduplication & normalization
+### Bihar decisions
 
-### Sourcing mix
-- **Google News India RSS (`collect.py`):** Collected **302** unique candidate URLs (`data/rss.csv`) querying each state with AI and governance terms (`government`, `cabinet`, `budget`) for 2025.
-- **Targeted searches:** Supplemented RSS where state reporting came from official portals, partner press releases (Microsoft Source Asia, Wadhwani Foundation), or regional-language outlets (Marathi *Agrowon*, Hindi *NDTV MP Chhattisgarh*).
-- Of the **37** articles in `data/review.csv`, **13** link to saved `rss.csv` IDs and **24** came from direct searches (among the **34** included reports, **12** are RSS-linked and **22** are direct).
+| Earliest report | Action | Coding | Reason |
+| --- | --- | --- | --- |
+| 4 July | [BHASHINI land records](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2142209&lang=2&reg=48) | MoU, Initiated | The department signed an agreement to convert Kaithi script into Devanagari. Public access remained unconfirmed. |
+| 29 September | [Krishi Radio](https://www.kisantak.in/knowledge/story/ai-radio-provide-farmers-complete-information-related-to-farming-agriculture-minister-launches-app-1284232-2025-09-29) | Deployment, Announced | Readers could download the app. Both reports described AI answers to farmers’ questions in the future tense. |
+| 25 November | [Bihar AI Mission](https://www.jagran.com/bihar/patna-city-bihar-ai-hub-state-to-establish-artificial-intelligence-mission-40051528.html) | Policy, Approved | The cabinet approved the mission. Proposed centres remain part of the plan. |
 
-### Deduplication (`pipeline.py`)
-- **URL canonicalization:** `article_url()` rejects `news.google.com` redirect links (requiring direct HTTPS publisher URLs), strips `utm_*` parameters, `fbclid`, and fragments, and fails the build if duplicate canonical URLs in `data/review.csv` carry conflicting decisions.
-- **Event clustering (`event_id`):** Multiple reports on the same state, initiative, and milestone share one `event_id` in `data/events.csv`. Odisha's May cabinet approval appeared across two outlets a day apart and collapses into one action (`odisha-policy`), while its December AI Mission portal launch is tracked separately (`mission-portal`). One article can also support two distinct events via `|`, and the dashboard counts distinct article URLs in any filtered view.
+## How to read the output
 
-### State & date normalization
-- **State aliases:** `state_name()` normalizes punctuation and casing across `STATES` so variants like `UP`, `U.P.`, `Uttar-Pradesh` resolve to `Uttar Pradesh` (same for `TN`/`T.N.`, `Maha`/`MH`, `OD`/`Orissa`, `MP`, `AS`). Unknown states or conflicting states under one `event_id` halt the build.
-- **Strict dates & timezone handling:** `report_date()` parses explicit calendar formats into ISO-8601 `YYYY-MM-DD` and raises an error on missing, invalid, or approximate dates like `"May 2025"`. Each action uses its earliest included publisher date (`(reported, source)` tie-break).
-- **RSS vs. publisher dates:** `collect.py` converts RSS `pubDate` values to IST (`UTC+05:30`), while `data/review.csv` keeps the publisher's stated date. Both stay visible in `data/reports.csv` — for example, ET Enterprise AI (`R099`) shows `2025-09-16` on the article page versus `2025-09-17` in the RSS feed, while DT Next (`2025-09-15`) sets the earliest date for `health-panel`.
+The page shows reports alongside actions so repeated coverage is visible. Filter by state, category or stage and expand an entry to inspect its evidence note and publisher links. The CSV download always contains the full sample.
 
-## Output schema (`web/state_ai.csv`) & presentation
-
-I kept the dashboard zero-dependency (`index.html`, `style.css`, `app.js`, `data.js`) so any policy researcher can open an action row, verify its evidence note and original publisher links, compare report volume against distinct actions per state, and download the clean CSV (`web/state_ai.csv`, sorted newest first):
-
-| Column | Description |
+| CSV fields | Meaning |
 | --- | --- |
-| `state` | Canonical Indian state name |
-| `title` | Concise action title |
-| `date` | Earliest verified included report date (`YYYY-MM-DD`) |
-| `source` | Publisher name for that earliest report |
-| `source_url` | Canonical HTTPS publisher URL |
-| `summary` | One-line summary of the decision or deployment |
-| `category` | Single winning category from the priority taxonomy |
-| `stage_id` | Numeric order (`1`–`5`) for sorting/progress display only (not for averaging) |
-| `stage` | Highest evidence-supported stage (`Announced` → `Operational`) |
-| `status` | Optional interruption flag (`Pause reported`, `Paused`, `Cancelled`, or blank) |
-| `report_count` | Number of included reports linked to this action |
-| `event_id` | Stable slug connecting `events.csv`, `reports.csv`, and `web/data.js` |
+| `state`, `title`, `summary` | Canonical state name, action title and one-line description |
+| `date`, `source`, `source_url` | Earliest included publication date in YYYY-MM-DD format, outlet and direct link |
+| `category` | Primary action type after applying precedence |
+| `stage_id`, `stage` | Ordinal number and evidence-based label |
+| `status` | Blank, Pause reported, Paused or Cancelled |
+| `report_count`, `event_id` | Number of linked reports and stable key for joining the source log |
 
-## Assumptions, limitations & known holes
+## Known gaps
 
-1. **Purposive 6-state scope:** Only six states and calendar year 2025 are covered, with deeper search effort on Maharashtra, Odisha, and Tamil Nadu than on Assam, Madhya Pradesh, and Uttar Pradesh. The dataset optimizes for clean verification rather than exhaustive national recall.
-2. **English-RSS sampling bias:** `collect.py` queries English Google News RSS (`en-IN`). Only two regional-language pieces (one Marathi, one Hindi) were included manually. Actions covered solely in regional print or unindexed state portals/gazettes require regional-language queries and PDF/gazette scrapers.
-3. **Human-in-the-loop review boundary:** `collect.py` automates RSS fetching and `pipeline.py` enforces normalization, deduplication checks, and deterministic classification, while relevance screening, `event_id` grouping, and evidence coding in `data/review.csv` and `data/events.csv` are explicit human review steps rather than automated LLM extraction.
-4. **Syndication & follow-through lag:** URL canonicalization and `event_id` grouping catch known duplicates, but syndicated wire text republished under different domains/headlines still depends on manual review. Stages and `status` flags capture what reporting confirmed at collection time and do not auto-update if a project later stalls or launches.
-5. **No standalone `Budget` row in this sample:** All funding figures in these 19 actions were either embedded in a broader cabinet policy (`agri-approval`) or lacked a verifiable AI-only figure (excluded TN language-tech line, Assam's budget-speech lab proposal). Filtering by `Budget` in the UI therefore displays zero rows with an explanatory note.
+- Five included reports have Hindi or Marathi headlines. The English RSS search misses local-language and unindexed material, especially gazettes and scanned notices. Fund releases and later implementation can go unreported.
+- Multiple URLs may repeat a single wire story. The five single-source actions merit follow-up, and a second URL alone cannot prove independent corroboration.
+- Dates mark the earliest report in this sample. The actual decision may have occurred earlier. A stage describes what the included reporting established at the time. It says nothing about impact or continued use.
+- Live feeds, article access and links can change. The offline build reproduces the saved coding decisions. It does not retrieve full text or check link availability. No mock articles are used.

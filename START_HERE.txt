@@ -1,26 +1,33 @@
-State AI policy tracker
+India State AI Policy Tracker (2025)
 
-Open web/index.html to view the saved dashboard. To change the project, clone it or edit a file on GitHub.
+View the saved site
+Open web/index.html. The full sample contains 40 reports, 22 actions and seven
+states. Selecting Bihar shows three actions backed by six reports.
 
-Edit the data
-1. The optional command python collect.py appends new Google News links to data/rss.csv. The feed can change, fail or include irrelevant hits. Each new item needs review before it can appear on the site.
-2. Open the article and check the state, action and publisher date. Add a row to data/review.csv using a direct publisher URL. Use an RSS ID to reuse its headline or enter a headline manually. Supply either an event_id or an exclude_reason. Use | between IDs only for separate actions supported by the same article.
-3. Reuse the event_id for another article on the same milestone. For a new milestone add one row in data/events.csv. Enter the categories and confirmed evidence codes from the README. Separate multiple values with |. Leave status empty unless an interruption is reported.
-4. Run python pipeline.py and python -m unittest -v from this folder. Check the dashboard and commit the regenerated files along with the inputs. Update the README totals if coverage changes.
+Rebuild offline
+Use Python 3.10 or later. Run these commands from the folder containing this file.
 
-Generated files
-  data/reports.csv     Normalised source log including exclusions
-  web/state_ai.csv     One row per action
-  web/data.js          Data and source links for the dashboard
+    python pipeline.py
+    python -m unittest -v
 
-Edit the code
-  classification.py    Category priority, stage evidence and status checks
-  collect.py           News searches
-  pipeline.py          Source review, aliases, grouping and exports
-  test_pipeline.py     Automated checks
-  web/index.html       Structure and labels
-  web/style.css        Layout and colours
-  web/app.js           Search, filters and state comparison
+Read the results
+    web/state_ai.csv     One row per action
+    data/reports.csv     Publisher links, dates and exclusion reasons
+    ANALYSIS.md          State totals, stages and single-source actions
+    README.md            Scope, collection, decision rules and known gaps
 
-Deploy
-Connect the GitHub repository to Netlify. The included netlify.toml runs python pipeline.py and publishes web. The build uses saved data and does not run live news searches. GitHub edits to input files will affect the next Netlify build. To keep the generated CSV in the repository current too, rebuild locally and commit it.
+Update the data
+1. Optionally run python collect.py to append new RSS leads to data/rss.csv.
+   Feeds can change. This step needs a network connection.
+2. Check the publisher page and enter a direct URL, state, date and headline
+   in data/review.csv. A saved RSS ID can supply the headline. Enter either
+   an event_id or an exclusion reason.
+3. Reuse the event ID for the same milestone. For a distinct action, add a row
+   in data/events.csv with the categories, evidence and a short coding note.
+4. Rebuild, run the tests, check the results and update the README totals.
+   Commit the input changes together with all regenerated outputs.
+
+Publish manually
+Upload the web folder containing index.html, app.js, style.css, data.js and
+state_ai.csv. The manual deployment uses the files already built. If connecting
+the repository instead, netlify.toml runs python pipeline.py and publishes web.
