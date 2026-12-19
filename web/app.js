@@ -1,7 +1,7 @@
 const byId = id => document.getElementById(id)
-const {rows, sources} = tracker
+const {rows, sources, notes} = tracker
 const states = [...new Set(rows.map(r => r.state))].sort()
-const categories = [...new Set(rows.map(r => r.category))].sort()
+const filters = ['state', 'category', 'stage']
 const reports = rows.reduce((total, r) => total + r.report_count, 0)
 const dates = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})
 const format = date => dates.format(new Date(date))
@@ -13,24 +13,36 @@ function element(tag, text, style) {
   return node
 }
 
-byId('overview').textContent = `${rows.length} government actions across ${states.length} Indian states, drawn from ${reports} reports. Explore what was proposed, approved and put into use.`
-states.forEach(s => byId('state').add(new Option(s)))
-categories.forEach(c => byId('category').add(new Option(c)))
+byId('overview').textContent = `${reports} reports cover ${rows.length} actions across ${states.length} states. Select an action to read the coverage and see why it counts.`
+for (const key of filters) {
+  const values = [...new Set(rows.map(row => row[key]))].sort()
+  values.forEach(value => byId(key).add(new Option(value)))
+}
 
-const totals = states.map(s => rows.filter(r => r.state === s).length)
-states.forEach((state, i) => {
+const totals = states.map(state => {
+  const actions = rows.filter(r => r.state === state)
+  const count = actions.reduce((total, r) => total + r.report_count, 0)
+  return {state, reports: count, actions: actions.length}
+})
+const maxReports = Math.max(...totals.map(t => t.reports))
+
+for (const total of totals) {
   const button = element('button', null, 'bar')
+  button.setAttribute('aria-label', `${total.state}, ${total.reports} reports, ${total.actions} actions`)
   const track = element('span', null, 'track')
+  track.style.width = 100 * total.reports / maxReports + '%'
   const fill = element('span')
-  fill.style.width = 100 * totals[i] / Math.max(...totals) + '%'
+  fill.style.width = 100 * total.actions / total.reports + '%'
   track.append(fill)
-  button.append(element('span', state), track, element('b', totals[i]))
+  const chart = element('span')
+  chart.append(track)
+  button.append(element('span', total.state), chart, element('span', total.reports), element('b', total.actions))
   button.onclick = () => {
-    byId('state').value = byId('state').value === state ? '' : state
+    byId('state').value = byId('state').value === total.state ? '' : total.state
     render()
   }
   byId('bars').append(button)
-})
+}
 
 function entry(row) {
   const item = element('details')
@@ -44,6 +56,7 @@ function entry(row) {
   const label = row.report_count === 1 ? '1 report' : row.report_count + ' reports'
   head.append(place, main, tags, element('span', label, 'expand'))
   const links = element('div', null, 'links')
+  if (notes[row.event_id]) links.append(element('p', notes[row.event_id]))
   for (const article of sources[row.event_id]) {
     const link = element('a')
     link.href = article.url
@@ -58,21 +71,20 @@ function entry(row) {
 
 function render() {
   const query = byId('query').value.toLowerCase().trim()
-  const state = byId('state').value
-  const category = byId('category').value
+  const active = filters.filter(key => byId(key).value)
   const selected = rows.filter(row => {
-    if (state && row.state !== state) return false
-    if (category && row.category !== category) return false
+    if (active.some(key => row[key] !== byId(key).value)) return false
     const text = [row.title, row.state, row.summary, row.stage, row.category,
       ...sources[row.event_id].map(s => s.source + ' ' + s.headline)]
     return text.join(' ').toLowerCase().includes(query)
   })
   if (byId('order').value === 'asc') selected.reverse()
-  byId('count').textContent = `${selected.length} of ${rows.length} actions`
+  const count = selected.reduce((sum, row) => sum + row.report_count, 0)
+  byId('count').textContent = `${selected.length} of ${rows.length} actions · ${count} report${count === 1 ? '' : 's'}`
   byId('results').replaceChildren(...selected.map(entry))
   if (!selected.length) byId('results').append(element('p', 'No matching actions. Try another term or clear the filters.', 'empty'))
-  document.querySelectorAll('.bar').forEach((button, i) => button.setAttribute('aria-pressed', state === states[i]))
-  byId('reset').disabled = !state && !category && !query && byId('order').value === 'desc'
+  document.querySelectorAll('.bar').forEach((button, i) => button.setAttribute('aria-pressed', byId('state').value === states[i]))
+  byId('reset').disabled = !active.length && !query && byId('order').value === 'desc'
 }
 
 byId('reset').onclick = () => {

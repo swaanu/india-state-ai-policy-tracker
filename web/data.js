@@ -26,7 +26,7 @@ const tracker = {
     },
     {
       "state": "Maharashtra",
-      "title": "Nagpur police use MahaCrimeOS at 23 stations",
+      "title": "Nagpur police use MahaCrimeOS to investigate cybercrime",
       "date": "2025-12-12",
       "source": "Microsoft Source Asia",
       "source_url": "https://news.microsoft.com/source/asia/2025/12/12/maharashtra-leads-indias-ai-powered-cybercrime-fight-microsoft-unveils-mahacrimeos-ai-to-combat-cybercrime-at-scale/",
@@ -42,7 +42,7 @@ const tracker = {
       "date": "2025-09-15",
       "source": "DT Next",
       "source_url": "https://www.dtnext.in/news/chennai/panel-with-20-experts-to-gauge-expand-ai-usage-in-tn-healthcare-system-says-minister-ma-subramanian-846690",
-      "summary": "The health minister named a 20-member committee to assess hospital pilots and advise where doctors could use AI next.",
+      "summary": "A 20-member committee will review hospital trials and advise the health department on where to use AI next.",
       "category": "Oversight",
       "stage": "Formed",
       "report_count": 2,
@@ -134,7 +134,7 @@ const tracker = {
     },
     {
       "state": "Maharashtra",
-      "title": "Mumbai’s plan to check customers’ ages with AI cameras faces a pause",
+      "title": "Maharashtra reconsiders AI age checks at Mumbai bars and liquor shops",
       "date": "2025-01-15",
       "source": "The Indian Express",
       "source_url": "https://indianexpress.com/article/cities/mumbai/maharashtra-to-put-installation-of-ai-cameras-at-liquor-shops-and-bars-on-hold-9779908/",
