@@ -1,12 +1,24 @@
 const tracker = {
   "rows": [
     {
+      "state": "Tamil Nadu",
+      "title": "Tamil Nadu launches TiNAI to map changes in land use",
+      "date": "2025-12-23",
+      "source": "The New Indian Express",
+      "source_url": "https://www.newindianexpress.com/states/tamil-nadu/2025/Dec/23/tamil-nadu-launches-new-csr-andai-led-land-use-data-platforms",
+      "summary": "The state’s land use board combined maps and AI tools so planners can study urban growth, heat stress and groundwater.",
+      "category": "Public services",
+      "stage": "Launched",
+      "report_count": 1,
+      "event_id": "tinai"
+    },
+    {
       "state": "Odisha",
-      "title": "Odisha launches its AI Mission portal",
+      "title": "Odisha opens its AI Mission portal",
       "date": "2025-12-20",
       "source": "Odisha Bytes",
       "source_url": "https://odishabytes.com/odisha-govt-plans-to-introduce-ai-in-school-curriculum/",
-      "summary": "The chief minister opened the state AI Mission portal during the regional summit in Bhubaneswar.",
+      "summary": "The chief minister launched the portal at a regional AI summit in Bhubaneswar after the cabinet approved the mission in May.",
       "category": "Infrastructure",
       "stage": "Launched",
       "report_count": 2,
@@ -14,11 +26,11 @@ const tracker = {
     },
     {
       "state": "Maharashtra",
-      "title": "MahaCrimeOS in use at 23 Nagpur police stations",
+      "title": "Nagpur police use MahaCrimeOS at 23 stations",
       "date": "2025-12-12",
       "source": "Microsoft Source Asia",
       "source_url": "https://news.microsoft.com/source/asia/2025/12/12/maharashtra-leads-indias-ai-powered-cybercrime-fight-microsoft-unveils-mahacrimeos-ai-to-combat-cybercrime-at-scale/",
-      "summary": "At its unveiling, the AI investigation tool was already in use at 23 stations. Expansion to all 1,100 stations was still a plan.",
+      "summary": "When Microsoft unveiled the investigation tool, 23 stations were using it. The proposed expansion covered all 1,100 stations in Maharashtra.",
       "category": "Public services",
       "stage": "In use",
       "report_count": 3,
@@ -26,23 +38,47 @@ const tracker = {
     },
     {
       "state": "Tamil Nadu",
-      "title": "TN SPARK pilots AI and robotics in government schools",
+      "title": "Tamil Nadu forms a panel to review AI in public hospitals",
+      "date": "2025-09-15",
+      "source": "DT Next",
+      "source_url": "https://www.dtnext.in/news/chennai/panel-with-20-experts-to-gauge-expand-ai-usage-in-tn-healthcare-system-says-minister-ma-subramanian-846690",
+      "summary": "The health minister named a 20-member committee to assess hospital pilots and advise where doctors could use AI next.",
+      "category": "Oversight",
+      "stage": "Formed",
+      "report_count": 2,
+      "event_id": "health-panel"
+    },
+    {
+      "state": "Tamil Nadu",
+      "title": "TN SPARK brings AI and robotics to government schools",
       "date": "2025-09-14",
       "source": "The News Minute",
       "source_url": "https://www.thenewsminute.com/tamil-nadu/tn-launches-pilot-ai-robotics-programme-in-govt-schools",
-      "summary": "Tamil Nadu began teaching students in classes 6 to 9 to use AI tools and learn coding and robotics in a school pilot.",
-      "category": "Skills",
+      "summary": "Students in classes 6 to 9 used one or two periods a week to learn coding and try out AI tools.",
+      "category": "Training",
       "stage": "Pilot",
       "report_count": 2,
       "event_id": "spark-pilot"
     },
     {
+      "state": "Odisha",
+      "title": "Odisha lets each department buy one AI tool",
+      "date": "2025-09-13",
+      "source": "Ommcom News",
+      "source_url": "https://ommcomnews.com/odisha-news/odisha-govt-allows-departments-to-procure-ai-tools-to-boost-efficiency/",
+      "summary": "Departments can pay for a basic subscription. Staff must keep confidential documents off external AI platforms.",
+      "category": "Oversight",
+      "stage": "Authorised",
+      "report_count": 2,
+      "event_id": "odisha-tools"
+    },
+    {
       "state": "Maharashtra",
-      "title": "Cabinet approves Maharashtra’s agricultural AI policy",
+      "title": "Maharashtra approves an AI policy for agriculture",
       "date": "2025-06-17",
       "source": "Akashvani News",
       "source_url": "https://newsonair.gov.in/maharashtra-cabinet-approves-mahaagri-ai-2025-29-to-transform-agri-sector/",
-      "summary": "MahaAgri-AI 2025–29 sets out how the state will use tools such as computer vision and predictive analytics in agriculture.",
+      "summary": "The cabinet backed the use of computer vision and predictive analytics in existing farm programmes under MahaAgri-AI 2025–29.",
       "category": "Policy",
       "stage": "Approved",
       "report_count": 2,
@@ -50,11 +86,11 @@ const tracker = {
     },
     {
       "state": "Odisha",
-      "title": "Odisha cabinet approves state AI policy",
+      "title": "Odisha cabinet approves a statewide AI policy",
       "date": "2025-05-28",
       "source": "Sambad English",
       "source_url": "https://sambadenglish.com/latest-news/cabinet-nod-to-odisha-artificial-intelligence-policy-2025-9315866",
-      "summary": "The cabinet approved a policy that gives the Odisha AI Mission responsibility for coordinating projects across departments.",
+      "summary": "The policy gives the Odisha AI Mission the job of coordinating pilot projects across government departments.",
       "category": "Policy",
       "stage": "Approved",
       "report_count": 2,
@@ -62,59 +98,59 @@ const tracker = {
     },
     {
       "state": "Maharashtra",
-      "title": "MahaVistaar brings farm advice to a Marathi chatbot",
+      "title": "MahaVistaar lets farmers ask questions in Marathi",
       "date": "2025-05-22",
       "source": "Agrowon",
       "source_url": "https://agrowon.esakal.com/amp/story/agro-special/mahavistaar-app-launched-to-empower-farmers-with-instant-answers",
-      "summary": "Maharashtra’s agriculture department launched an app that lets farmers ask questions in Marathi and get agricultural guidance.",
+      "summary": "Maharashtra launched an app that combines a Marathi chatbot with weather forecasts and crop market prices.",
       "category": "Public services",
       "stage": "Launched",
-      "report_count": 1,
+      "report_count": 2,
       "event_id": "mahavistaar-launch"
     },
     {
       "state": "Odisha",
-      "title": "Odisha begins AI training for officials",
+      "title": "Odisha starts training civil servants to use AI",
       "date": "2025-04-21",
       "source": "Wadhwani Foundation",
       "source_url": "https://wadhwanifoundation.org/press/workshop-held-on-ai-emerging-tech/",
-      "summary": "The state IT department and Wadhwani Foundation held the first workshop in a series on using AI in public services.",
-      "category": "Skills",
-      "stage": "Started",
+      "summary": "The state IT department and the Wadhwani Foundation held the first workshop in a series on using AI in government services.",
+      "category": "Training",
+      "stage": "Held",
       "report_count": 1,
       "event_id": "officials-training"
     },
     {
       "state": "Maharashtra",
-      "title": "Maharashtra signs agreement for three AI centres",
+      "title": "Maharashtra signs an agreement with Microsoft for three AI centres",
       "date": "2025-04-02",
       "source": "Akashvani News",
       "source_url": "https://newsonair.gov.in/maharashtra-govt-partners-with-microsoft-to-stablish-3-ai-centres-of-excellence/",
-      "summary": "The state signed an agreement with Microsoft for centres in Mumbai, Pune and Nagpur to support public administration.",
-      "category": "Partnership",
+      "summary": "The plans include satellite image analysis in Mumbai and forensic work in Pune. Nagpur would host the third centre.",
+      "category": "Partnerships",
       "stage": "Signed",
       "report_count": 2,
       "event_id": "microsoft-mou"
     },
     {
-      "state": "Tamil Nadu",
-      "title": "Tamil language technology fund gets a budget allocation",
-      "date": "2025-03-14",
-      "source": "South First",
-      "source_url": "https://thesouthfirst.com/tamilnadu/tamil-nadu-budget-2025-26-prioritises-tamil-language-literature-and-cultural-excavations/",
-      "summary": "Tamil Nadu’s budget set aside ₹5 crore for language technology startups, including those developing AI tools for Tamil.",
-      "category": "Funding",
-      "stage": "Budgeted",
+      "state": "Maharashtra",
+      "title": "Mumbai’s plan to check customers’ ages with AI cameras faces a pause",
+      "date": "2025-01-15",
+      "source": "The Indian Express",
+      "source_url": "https://indianexpress.com/article/cities/mumbai/maharashtra-to-put-installation-of-ai-cameras-at-liquor-shops-and-bars-on-hold-9779908/",
+      "summary": "Officials cited the cost of installing cameras in bars and liquor shops and the difficulty of monitoring them from a single control room.",
+      "category": "Oversight",
+      "stage": "Pause reported",
       "report_count": 1,
-      "event_id": "langtech-budget"
+      "event_id": "mumbai-cameras"
     },
     {
       "state": "Tamil Nadu",
-      "title": "Coimbatore AI facility proposed",
+      "title": "Coimbatore earmarked for an AI centre",
       "date": "2025-01-09",
       "source": "The New Indian Express",
       "source_url": "https://www.newindianexpress.com/states/tamil-nadu/2025/Jan/09/tn-to-set-up-two-million-square-feet-facility-catering-to-ai-in-coimbatore-cm-stalin",
-      "summary": "Tamil Nadu’s chief minister proposed a public-private partnership for an AI facility on ELCOT premises in Coimbatore.",
+      "summary": "The chief minister proposed using two million square feet of state-owned IT space for a centre run with a private partner.",
       "category": "Infrastructure",
       "stage": "Proposed",
       "report_count": 2,
@@ -136,12 +172,12 @@ const tracker = {
         "url": "https://timesofindia.indiatimes.com/city/chennai/tamil-nadu-to-set-up-ai-development-office-in-coimbatore-cm-mk-stalin/articleshow/117082294.cms"
       }
     ],
-    "langtech-budget": [
+    "mumbai-cameras": [
       {
-        "source": "South First",
-        "date": "2025-03-14",
-        "headline": "Tamil Nadu Budget 2025-26 prioritises Tamil language, literature, and cultural excavations",
-        "url": "https://thesouthfirst.com/tamilnadu/tamil-nadu-budget-2025-26-prioritises-tamil-language-literature-and-cultural-excavations/"
+        "source": "The Indian Express",
+        "date": "2025-01-15",
+        "headline": "Maharashtra to put installation of AI cameras at liquor shops and bars on hold",
+        "url": "https://indianexpress.com/article/cities/mumbai/maharashtra-to-put-installation-of-ai-cameras-at-liquor-shops-and-bars-on-hold-9779908/"
       }
     ],
     "microsoft-mou": [
@@ -172,6 +208,12 @@ const tracker = {
         "date": "2025-05-22",
         "headline": "MahaVistar App : शेतकऱ्यांसाठी महाविस्तार अॅप झालं लॉन्च; बाजारभाव, हवामान अंदाज समजणार एका क्लिकवर",
         "url": "https://agrowon.esakal.com/amp/story/agro-special/mahavistaar-app-launched-to-empower-farmers-with-instant-answers"
+      },
+      {
+        "source": "Elets eGov",
+        "date": "2025-05-24",
+        "headline": "Maharashtra Launches ‘MahaVISTAAR-AI’ to Digitally Empower Farmers with AI-driven Services",
+        "url": "https://egov.eletsonline.com/2025/05/maharashtra-launches-mahavistaar-ai-to-digitally-empower-farmers-with-ai-driven-services/"
       }
     ],
     "odisha-policy": [
@@ -202,6 +244,20 @@ const tracker = {
         "url": "https://timesofindia.indiatimes.com/city/mumbai/cabinet-nod-for-agri-ai-policy-to-allot-500cr-for-first-3-years/articleshow/121915447.cms"
       }
     ],
+    "odisha-tools": [
+      {
+        "source": "Ommcom News",
+        "date": "2025-09-13",
+        "headline": "Odisha Govt Allows Departments To Procure AI Tools To Boost Efficiency",
+        "url": "https://ommcomnews.com/odisha-news/odisha-govt-allows-departments-to-procure-ai-tools-to-boost-efficiency/"
+      },
+      {
+        "source": "The New Indian Express",
+        "date": "2025-09-15",
+        "headline": "Departments told to adopt AI tools for better service delivery",
+        "url": "https://www.newindianexpress.com/amp/story/states/odisha/2025/Sep/15/departments-told-to-adopt-ai-tools-for-better-service-delivery"
+      }
+    ],
     "spark-pilot": [
       {
         "source": "The News Minute",
@@ -214,6 +270,20 @@ const tracker = {
         "date": "2025-09-14",
         "headline": "TN launches pilot AI, robotics programme in govt schools",
         "url": "https://www.siasat.com/tn-launches-pilot-ai-robotics-programme-in-govt-schools-3271132/"
+      }
+    ],
+    "health-panel": [
+      {
+        "source": "DT Next",
+        "date": "2025-09-15",
+        "headline": "Panel with 20 experts to gauge, expand AI usage in TN healthcare system, says Minister Ma Subramanian",
+        "url": "https://www.dtnext.in/news/chennai/panel-with-20-experts-to-gauge-expand-ai-usage-in-tn-healthcare-system-says-minister-ma-subramanian-846690"
+      },
+      {
+        "source": "ET Enterprise AI",
+        "date": "2025-09-16",
+        "headline": "Tamil Nadu to pilot AI-powered disease diagnosis in government hospitals",
+        "url": "https://enterpriseai.economictimes.indiatimes.com/news/industry/tamil-nadu-launches-ai-powered-diagnostic-pilot-for-diseases-in-government-hospitals/123916836"
       }
     ],
     "crimeos-announcement": [
@@ -249,6 +319,29 @@ const tracker = {
         "headline": "Plan to introduce AI in school curriculum: Minister",
         "url": "https://timesofindia.indiatimes.com/city/bhubaneswar/plan-to-introduce-ai-in-school-curriculum-minister/articleshow/126083485.cms"
       }
+    ],
+    "tinai": [
+      {
+        "source": "The New Indian Express",
+        "date": "2025-12-23",
+        "headline": "Tamil Nadu launches new CSR and AI-led land-use data platforms",
+        "url": "https://www.newindianexpress.com/states/tamil-nadu/2025/Dec/23/tamil-nadu-launches-new-csr-andai-led-land-use-data-platforms"
+      }
     ]
+  },
+  "notes": {
+    "coimbatore-plan": "The January reports describe a proposal. They do not give an opening date.",
+    "mumbai-cameras": "An official told The Indian Express that the plan would be put on hold. The excise department had yet to receive a written cancellation order.",
+    "microsoft-mou": "The reports confirm the agreement. They do not say the three centres opened.",
+    "officials-training": "The account comes from the training partner. It gives no measure of how officials used the tools afterwards.",
+    "mahavistaar-launch": "The Marathi and English reports spell the app’s name differently. Both describe its launch at the same Kharif review meeting.",
+    "odisha-policy": "The cabinet decision appeared in two reports a day apart. The mission also opened a portal in December.",
+    "agri-approval": "The May app launch and the June cabinet decision cover the same sector but represent separate actions.",
+    "odisha-tools": "The directive authorises purchases. The reports do not establish which departments bought subscriptions.",
+    "spark-pilot": "The two outlets carry very similar text. Both links are here so readers can check the coverage of a single pilot.",
+    "health-panel": "The entry covers the committee. Hospital trials mentioned in the same coverage are background.",
+    "crimeos-announcement": "The partner announcement gives both figures. The larger one describes the proposed reach at the time.",
+    "mission-portal": "Both headlines focus on a school curriculum proposal. The text of each article also confirms the portal launch.",
+    "tinai": "The same report covers a portal for corporate donations. Only the land use platform has an explicit AI component."
   }
 };

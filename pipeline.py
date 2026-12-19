@@ -4,9 +4,10 @@ import re
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
 WEB = ROOT / "web"
 STATES = {
     "odisha": "Odisha", "od": "Odisha", "orissa": "Odisha",
@@ -33,59 +34,94 @@ def report_date(value):
 
 
 def read_csv(name):
-    with (ROOT / "data" / name).open(encoding="utf-8-sig", newline="") as file:
+    with (DATA / name).open(encoding="utf-8-sig", newline="") as file:
         return list(csv.DictReader(file))
+
+
+def write_csv(path, rows):
+    with path.open("w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=rows[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def article_url(value):
+    url = urlsplit(value.strip())
+    if url.scheme != "https" or not url.hostname or url.hostname == "news.google.com":
+        raise ValueError(f"Use a direct publisher URL: {value}")
+    pairs = [(k, v) for k, v in parse_qsl(url.query, keep_blank_values=True)
+             if not k.lower().startswith("utm_") and k.lower() != "fbclid"]
+    return url._replace(query=urlencode(pairs), fragment="").geturl()
+
+
+def reviewed_reports(feed, review):
+    lookup = {r["rss_id"]: r for r in feed}
+    if len(lookup) != len(feed) or "" in lookup:
+        raise ValueError("Missing or repeated RSS ID")
+    reports = {}
+    for row in review:
+        ref = row["rss_id"]
+        if ref and ref not in lookup:
+            raise ValueError(f"Unknown RSS item: {ref}")
+        item = lookup.get(ref, {})
+        title = row["headline"] or item.get("headline", "")
+        url = article_url(row["url"])
+        date = report_date(row["reported"])
+        if not title.strip() or not row["source"].strip() or not date.startswith("2025-"):
+            raise ValueError(f"Check title, source and year: {url}")
+        if bool(row["event_id"]) == bool(row["exclude_reason"]):
+            raise ValueError(f"Choose an event or a reason for excluding {url}")
+        report = dict(row, headline=title, state=state_name(row["state"]), reported=date,
+                      url=url, rss_date=item.get("reported", ""))
+        if url in reports and reports[url] != report:
+            raise ValueError(f"Conflicting records for {url}")
+        reports[url] = report
+    return sorted(reports.values(), key=lambda r: (r["reported"], r["source"]))
 
 
 def build(reports, events):
     details = {e["event_id"]: e for e in events}
-    if len(details) != len(events) or "" in details:
+    if not details or "" in details or len(details) != len(events):
         raise ValueError("Missing or repeated event ID")
     groups = defaultdict(list)
     for row in reports:
         key = row["event_id"]
         if row["exclude_reason"]:
-            if key:
-                raise ValueError("An excluded report cannot have an event ID")
             continue
-        if key not in details or not row["headline"] or not row["source"]:
-            raise ValueError(f"Review report: {row['url']}")
-        url = urlsplit(row["url"])
-        if url.scheme != "https" or not url.hostname:
-            raise ValueError(f"Check URL: {row['url']}")
-        date = report_date(row["reported"])
-        if not date.startswith("2025-"):
-            raise ValueError(f"Outside sample: {date}")
-        groups[key].append(dict(row, state=state_name(row["state"]), date=date))
+        if key not in details:
+            raise ValueError(f"Unknown event: {key}")
+        groups[key].append(row)
 
     rows, sources = [], {}
     for key, event in details.items():
-        articles = sorted(groups[key], key=lambda r: r["date"])
-        if len({r["state"] for r in articles}) != 1 or not all(event.values()):
-            raise ValueError(f"Check event and matching reports: {key}")
-        unique = {}
-        for article in articles:
-            unique.setdefault(article["url"], article)
+        articles = sorted(groups[key], key=lambda r: (r["reported"], r["source"]))
+        if len({r["state"] for r in articles}) != 1:
+            raise ValueError(f"Missing reports or conflicting states: {key}")
+        if not all(event[k] for k in ("title", "summary", "category", "stage")):
+            raise ValueError(f"Check event details: {key}")
         lead = articles[0]
-        rows.append(dict(state=lead["state"], title=event["title"], date=lead["date"],
+        rows.append(dict(state=lead["state"], title=event["title"], date=lead["reported"],
                          source=lead["source"], source_url=lead["url"], summary=event["summary"],
                          category=event["category"], stage=event["stage"],
-                         report_count=len(unique), event_id=key))
-        sources[key] = [{k: r[k] for k in ("source", "date", "headline", "url")}
-                        for r in unique.values()]
+                         report_count=len(articles), event_id=key))
+        sources[key] = [dict(source=r["source"], date=r["reported"], headline=r["headline"],
+                             url=r["url"]) for r in articles]
     return sorted(rows, key=lambda r: r["date"], reverse=True), sources
 
 
 def main():
-    rows, sources = build(read_csv("reports.csv"), read_csv("events.csv"))
+    reports = reviewed_reports(read_csv("rss.csv"), read_csv("review.csv"))
+    events = read_csv("events.csv")
+    rows, sources = build(reports, events)
+    notes = {row["event_id"]: row["note"] for row in events}
     WEB.mkdir(exist_ok=True)
-    with (WEB / "state_ai.csv").open("w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=rows[0])
-        writer.writeheader()
-        writer.writerows(rows)
-    data = json.dumps({"rows": rows, "sources": sources}, ensure_ascii=False, indent=2)
-    (WEB / "data.js").write_text("const tracker = " + data + ";\n", encoding="utf-8")
-    print(f"{sum(map(len, sources.values()))} reports, {len(rows)} events")
+    write_csv(DATA / "reports.csv", reports)
+    write_csv(WEB / "state_ai.csv", rows)
+    data = dict(rows=rows, sources=sources, notes=notes)
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    (WEB / "data.js").write_text(f"const tracker = {payload};\n", encoding="utf-8")
+    used = sum(len(group) for group in sources.values())
+    print(f"{len(reports)} checked, {len(reports) - used} excluded, {used} reports, {len(rows)} actions")
 
 
 if __name__ == "__main__":
