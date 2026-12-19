@@ -71,6 +71,20 @@ const tracker = {
       "event_id": "safe-clicks"
     },
     {
+      "state": "Bihar",
+      "title": "Bihar announces AI farm advice for Krishi Radio",
+      "date": "2025-09-29",
+      "source": "Kisan Tak",
+      "source_url": "https://www.kisantak.in/knowledge/story/ai-radio-provide-farmers-complete-information-related-to-farming-agriculture-minister-launches-app-1284232-2025-09-29",
+      "summary": "The agriculture department said Bihar Krishi Radio would use AI to analyse weather, soil and market data and answer farmers’ questions.",
+      "category": "Deployment",
+      "stage_id": 1,
+      "stage": "Announced",
+      "status": "",
+      "report_count": 2,
+      "event_id": "bihar-krishi-radio"
+    },
+    {
       "state": "Tamil Nadu",
       "title": "Tamil Nadu forms a panel to review AI in public hospitals",
       "date": "2025-09-15",
@@ -537,6 +551,20 @@ const tracker = {
         "headline": "Govt to translate Kaithi script records into Devanagari",
         "url": "https://timesofindia.indiatimes.com/city/patna/govt-to-translate-kaithi-script-records-into-devanagari/articleshow/122255495.cms"
       }
+    ],
+    "bihar-krishi-radio": [
+      {
+        "source": "Kisan Tak",
+        "date": "2025-09-29",
+        "headline": "AI रेडियो से किसानों को मिलेगी खेती से जुड़ी पूरी जानकारी, कृषि मंत्री ने ऐप का किया शुभारंभ",
+        "url": "https://www.kisantak.in/knowledge/story/ai-radio-provide-farmers-complete-information-related-to-farming-agriculture-minister-launches-app-1284232-2025-09-29"
+      },
+      {
+        "source": "Times Now Navbharat",
+        "date": "2025-09-29",
+        "headline": "उप-मुख्यमंत्री विजय सिन्हा ने AI आधारित कृषि रेडियो प्रणाली की शुरुआत की, किसानों को मिलेगी जल्द व सटीक जानकारी",
+        "url": "https://www.timesnowhindi.com/cities/patna-news/bihar-deputy-cm-vijay-sinha-launches-ai-based-digital-agriculture-radio-service-for-farmers-article-152914766"
+      }
     ]
   },
   "notes": {
@@ -559,7 +587,8 @@ const tracker = {
     "safe-clicks": "The Hindi report documents the launch. The additional account describes how residents could access the service.",
     "kumbh-cameras": "The reports establish use during the event. They do not measure whether the system prevented harm or remained in use afterwards.",
     "ai-pragya": "The programme’s training target is separate from the number of people who completed a session.",
-    "bihar-bhashini": "The two reports cover the same signing. Neither confirms that landowners could access converted records."
+    "bihar-bhashini": "The two reports cover the same signing. Neither confirms that landowners could access converted records.",
+    "bihar-krishi-radio": "Both reports explain how to download the radio app. They describe AI answers as a future feature, so the entry records the announcement."
   },
   "stages": [
     "Announced",
