@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from analysis import summary
 from classification import PRIORITY, STAGES, classify
+from dedup import audit_reviewed, cluster_articles, export_audit
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -118,19 +119,26 @@ def build(reports, events):
 
 
 def main():
-    reports = reviewed_reports(read_csv("rss.csv"), read_csv("review.csv"))
+    feed = read_csv("rss.csv")
+    reports = reviewed_reports(feed, read_csv("review.csv"))
     events = read_csv("events.csv")
     rows, sources = build(reports, events)
     notes = {row["event_id"]: row["note"] for row in events}
     WEB.mkdir(exist_ok=True)
     write_csv(DATA / "reports.csv", reports)
     write_csv(WEB / "state_ai.csv", rows)
+    clusters, pairs = cluster_articles(feed)
+    export_audit(DATA / "dedup_audit.csv", pairs)
+    eval_stats = audit_reviewed(reports)
     (ROOT / "ANALYSIS.md").write_text(summary(rows, sources, reports), encoding="utf-8")
     data = dict(rows=rows, sources=sources, notes=notes, stages=STAGES, categories=PRIORITY)
     payload = json.dumps(data, ensure_ascii=False, indent=2)
     (WEB / "data.js").write_text(f"const tracker = {payload};\n", encoding="utf-8")
     used = sum(bool(report["event_id"]) for report in reports)
+    collapsed = len(feed) - len(clusters)
     print(f"{len(reports)} checked, {len(reports) - used} excluded, {used} reports, {len(rows)} actions")
+    print(f"RSS dedup: {len(feed)} leads -> {len(clusters)} clusters ({collapsed} collapsed, {len(pairs)} audited pairs)")
+    print(f"Reviewed dedup benchmark: P={eval_stats['precision']} R={eval_stats['recall']} (TP={eval_stats['tp']} FP={eval_stats['fp']} FN={eval_stats['fn']})")
 
 
 if __name__ == "__main__":

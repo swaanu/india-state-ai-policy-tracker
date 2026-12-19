@@ -4,6 +4,7 @@ import unittest
 from analysis import summary
 from classification import PRIORITY, classify
 from collect import new_items, parse_feed
+from dedup import audit_reviewed, cluster_articles
 from pipeline import ROOT, WEB, build, read_csv, report_date, reviewed_reports, state_name
 
 
@@ -150,6 +151,29 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(first[1:3], ["Example", "2025-05-29"])
         self.assertEqual(second[2], "")
         self.assertEqual(len(list(new_items([], [first, first, second]))), 1)
+
+    def test_dedup_clustering_and_separation(self):
+        sample = [
+            {"rss_id": "A1", "state": "Maharashtra", "reported": "2025-04-02", "source": "Outlet A",
+             "headline": "Maharashtra partners with Microsoft for three AI centres of excellence", "url": ""},
+            {"rss_id": "A2", "state": "Maharashtra", "reported": "2025-04-02", "source": "Outlet B",
+             "headline": "Microsoft signs MoU for three AI centres of excellence in Maharashtra", "url": ""},
+            {"rss_id": "B1", "state": "Maharashtra", "reported": "2025-04-03", "source": "Outlet C",
+             "headline": "Maharashtra approves crop insurance blockchain scheme for farmers", "url": ""},
+        ]
+        clusters, _ = cluster_articles(sample, threshold=0.32, window=5)
+        self.assertEqual(sorted(len(c) for c in clusters), [1, 2])
+
+    def test_dedup_rss_reduces_duplicates(self):
+        clusters, pairs = cluster_articles(self.feed, threshold=0.32, review_floor=0.18, window=5)
+        self.assertLess(len(clusters), len(self.feed))
+        self.assertTrue(any(p[0] == "borderline" for p in pairs))
+
+    def test_dedup_reviewed_precision(self):
+        reports = reviewed_reports(self.feed, self.review)
+        stats = audit_reviewed(reports, threshold=0.12, window=5)
+        self.assertEqual(stats["fp"], 0)
+        self.assertGreaterEqual(stats["recall"], 0.90)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ python pipeline.py
 python -m unittest -v
 ```
 
-The expected build result is `43 checked, 3 excluded, 40 reports, 22 actions`. The 16 tests cover aliases, invalid dates, conflicting records, exclusions, evidence rules, grouping, feed parsing and agreement between the reviewed inputs and the published outputs.
+The expected build result is `43 checked, 3 excluded, 40 reports, 22 actions`, alongside RSS candidate clustering (`302 leads -> 262 clusters`, `40` collapsed, `86` audited pairs) and reviewed benchmark output (`P=1.0 R=0.9474`, `TP=18 FP=0 FN=1`). The 19 tests cover aliases, invalid dates, conflicting records, exclusions, evidence rules, grouping, feed parsing, hybrid deduplication and agreement between the reviewed inputs and the published outputs.
 
 | File | Role |
 | --- | --- |
@@ -27,10 +27,11 @@ The expected build result is `43 checked, 3 excluded, 40 reports, 22 actions`. T
 | `data/review.csv` | Publisher URLs, dates and inclusion decisions |
 | `data/events.csv` | One row per milestone, with candidate categories and evidence codes |
 | `pipeline.py` | Normalises articles, checks links and groups reports by action |
+| `dedup.py` | State/date blocking, hybrid TF-IDF + character 4-gram similarity and Union-Find clustering |
 | `classification.py` | Selects one category and the highest supported stage |
 | `analysis.py` | Counts distinct sources, actions by state and stage, and single-source entries |
-| `test_pipeline.py` | Offline checks, including the three Bihar cases |
-| `data/reports.csv`, `ANALYSIS.md` | Generated source log and summary tables |
+| `test_pipeline.py` | Offline checks, including Bihar cases and deduplication precision/clustering |
+| `data/reports.csv`, `data/dedup_audit.csv`, `ANALYSIS.md` | Generated source log, RSS similarity audit pairs and summary tables |
 | `web/state_ai.csv`, `web/data.js` | Generated action export and site data |
 | `web/index.html`, `web/app.js`, `web/style.css` | Existing static page, interactions and styles |
 
@@ -67,8 +68,9 @@ Three reports remain visible in the source log with exclusion reasons. Tamil Nad
 
 1. **Normalise the publisher link.** Require a direct HTTPS link. Reject Google News redirects, strip fragments and remove common tracking parameters. Identical rows collapse. Conflicting decisions for the same URL stop the build.
 2. **Match state, initiative and milestone.** Give reports of the same action the same `event_id`. Odisha’s cabinet approval on 28–29 May appears once. Its December portal launch has a separate ID. A report covering two steps can list two IDs separated by a vertical bar. Counts of reports use unique URLs.
-3. **Resolve the state and date.** Aliases such as UP, U.P. and Uttar-Pradesh resolve to Uttar Pradesh. BR and बिहार resolve to Bihar. Missing or approximate publisher dates, invalid days, years outside 2025 and conflicting state assignments stop the build. The earliest included publisher date sets the action date. The outlet name breaks ties.
-4. **Keep the evidence trail.** The source log preserves the RSS date separately. For the Tamil Nadu hospital panel, ET Enterprise AI shows 16 September while its feed shows 17 September. DT Next reported the panel on 15 September, which sets the row date.
+3. **Cluster candidate duplicates (`dedup.py`).** Candidate feeds are blocked by canonical state and a ±5-day window, then scored using TF-IDF cosine similarity over stopword-filtered words and character 4-grams (plus URL path tokens on reviewed publisher links). Connected components at ≥0.32 collapse 302 RSS leads into 262 clusters (56 auto-merged and 30 borderline pairs in the 0.18–0.32 band exported to `data/dedup_audit.csv`), while evaluation against the 40 reviewed reports at 0.12 gives `P=1.000` (`18 TP, 0 FP`) and `R=0.9474` (`18/19`, missing one pair with zero headline/slug lexical overlap), keeping editorial `event_id` sign-off in the loop rather than blind auto-merging.
+4. **Resolve the state and date.** Aliases such as UP, U.P. and Uttar-Pradesh resolve to Uttar Pradesh. BR and बिहार resolve to Bihar. Missing or approximate publisher dates, invalid days, years outside 2025 and conflicting state assignments stop the build. The earliest included publisher date sets the action date. The outlet name breaks ties.
+5. **Keep the evidence trail.** The source log preserves the RSS date separately. For the Tamil Nadu hospital panel, ET Enterprise AI shows 16 September while its feed shows 17 September. DT Next reported the panel on 15 September, which sets the row date.
 
 ## Category and stage
 
