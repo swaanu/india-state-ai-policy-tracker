@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from analysis import summary
 from classification import PRIORITY, STAGES, classify
 
 ROOT = Path(__file__).resolve().parent
@@ -124,6 +125,7 @@ def main():
     WEB.mkdir(exist_ok=True)
     write_csv(DATA / "reports.csv", reports)
     write_csv(WEB / "state_ai.csv", rows)
+    (ROOT / "ANALYSIS.md").write_text(summary(rows, sources, reports), encoding="utf-8")
     data = dict(rows=rows, sources=sources, notes=notes, stages=STAGES, categories=PRIORITY)
     payload = json.dumps(data, ensure_ascii=False, indent=2)
     (WEB / "data.js").write_text(f"const tracker = {payload};\n", encoding="utf-8")

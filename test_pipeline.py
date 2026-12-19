@@ -1,7 +1,10 @@
+import csv
+import json
 import unittest
+from analysis import summary
 from classification import PRIORITY, classify
 from collect import new_items, parse_feed
-from pipeline import build, read_csv, report_date, reviewed_reports, state_name
+from pipeline import ROOT, WEB, build, read_csv, report_date, reviewed_reports, state_name
 
 
 class TrackerTests(unittest.TestCase):
@@ -54,11 +57,46 @@ class TrackerTests(unittest.TestCase):
             self.assertEqual(len(group), len({r["url"] for r in group}))
 
     def test_two_decisions_in_one_report(self):
-        report = dict(self.review[0], event_id="one|two", reported="2025-01-09")
+        report = dict(self.review[0], state="TN", event_id="one|two", reported="2025-01-09")
+        reports = reviewed_reports(self.feed, [report])
         events = [dict(self.events[0], event_id=k) for k in ("one", "two")]
-        rows, sources = build([report], events)
+        rows, sources = build(reports, events)
         self.assertEqual(len(rows), 2)
         self.assertEqual(sources["one"], sources["two"])
+        self.assertIn("| Tamil Nadu | 1 | 2 | 2 |", summary(rows, sources, reports))
+
+    def test_review_boundary(self):
+        for changes in [{"reported": "2026-01-01"}, {"url": "https://news.google.com/rss/x"},
+                        {"rss_id": "missing"}, {"event_id": ""}, {"exclude_reason": "duplicate"}]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                reviewed_reports(self.feed, [dict(self.review[0], **changes)])
+
+    def test_bihar_sources(self):
+        reports = reviewed_reports(self.feed, self.review)
+        rows, sources = build(reports, self.events)
+        dates = {"bihar-bhashini": "2025-07-04", "bihar-krishi-radio": "2025-09-29",
+                 "bihar-ai-mission": "2025-11-25"}
+        for row in rows:
+            key = row["event_id"]
+            if key in dates:
+                self.assertEqual((row["state"], row["date"]), ("Bihar", dates[key]))
+                self.assertGreaterEqual(len(sources[key]), 2)
+        self.assertTrue(set(dates).issubset(sources))
+
+    def test_published_outputs(self):
+        reports = reviewed_reports(self.feed, self.review)
+        rows, sources = build(reports, self.events)
+        self.assertEqual(read_csv("reports.csv"), reports)
+        with (WEB / "state_ai.csv").open(encoding="utf-8-sig", newline="") as f:
+            exported = list(csv.DictReader(f))
+        self.assertEqual(exported, [{k: str(v) for k, v in r.items()} for r in rows])
+        script = (WEB / "data.js").read_text(encoding="utf-8")
+        payload = json.loads(script.removeprefix("const tracker = ").rstrip(";\n"))
+        self.assertEqual(payload["rows"], rows)
+        self.assertEqual(payload["sources"], sources)
+        self.assertEqual(payload["notes"], {e["event_id"]: e["note"] for e in self.events})
+        self.assertEqual((ROOT / "ANALYSIS.md").read_text(encoding="utf-8"),
+                         summary(rows, sources, reports))
 
     def test_category_priority(self):
         for i, category in enumerate(PRIORITY):
