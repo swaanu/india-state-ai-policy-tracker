@@ -33,13 +33,13 @@ const totals = states.map(state => {
   const count = countReports(actions)
   return {state, reports: count, actions: actions.length}
 })
-const maxReports = Math.max(...totals.map(t => t.reports))
+const scale = Math.max(...totals.map(t => Math.max(t.reports, t.actions)))
 
 for (const total of totals) {
   const button = element('button', null, 'bar')
   button.setAttribute('aria-label', `${total.state}, ${total.reports} reports, ${total.actions} actions`)
   const track = element('span', null, 'track')
-  track.style.width = 100 * total.reports / maxReports + '%'
+  track.style.width = 100 * total.reports / scale + '%'
   const fill = element('span')
   fill.style.width = 100 * total.actions / total.reports + '%'
   track.append(fill)

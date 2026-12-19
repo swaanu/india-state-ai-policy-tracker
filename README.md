@@ -1,56 +1,82 @@
 # State AI policy tracker
 
-[Private review site](https://india-state-ai-tracker-47.publiclamp9.chatgpt.site)
+**34 reports, 19 state actions, six Indian states.** The tracker covers 2025. A state can announce an AI centre, sign an agreement and open the centre on different dates. Each step needs its own evidence.
 
-Open **web/index.html** for the dashboard. It works offline. Select an entry to see the original headlines, dates and links. The CSV download always includes the full sample.
+[Download the event data](web/state_ai.csv) · [Inspect the source log](data/reports.csv) · [Editing guide](START_HERE.txt)
 
-## What the numbers mean
+## Run it
 
-| State | Reports included | Actions |
-| --- | ---: | ---: |
-| Maharashtra | 10 | 5 |
-| Odisha | 7 | 4 |
-| Tamil Nadu | 7 | 4 |
-| **Total** | **24** | **13** |
+Open `web/index.html` in a browser. Select a state or filter by category and stage. Open any result to see the source articles and the reason for the classification. The CSV download always includes the full sample.
 
-A decision can make the news more than once. For example, two articles cover the same Odisha order allowing departments to buy an AI subscription. The tracker counts it once. Both links are available so you can check the terms of the order.
-
-The sample covers 2025. The counts reflect the stories selected for review. They cannot tell us which state did the most or whether a policy worked.
-
-## Rebuild the saved version
-
-Use Python 3.10 or later. No installs or API keys are needed. Run these commands from the project folder.
+To rebuild from the saved inputs, run these commands with Python 3.10 or later. No API key or package installation is needed.
 
 ```sh
 python pipeline.py
 python -m unittest -v
 ```
 
-The first command prints the number of articles checked, excluded and included, followed by the action count. It generates **data/reports.csv** for auditing, **web/state_ai.csv** for download and **web/data.js** for the dashboard. Editing these files directly will lose your changes on the next run.
+Netlify uses `netlify.toml` to rebuild from the checked-in data and publish only `web/`. For a manual deployment, upload that folder after rebuilding.
 
-## Where the stories came from
+## What the counts mean
 
-The saved Google News RSS search returned 150 leads for three states. It used the India edition in English and combined each state name with AI or artificial intelligence and government, cabinet or budget. A hit can be irrelevant, repeat another story or mention a different state. Only articles selected for review enter the pipeline.
+| Region | State | Reports | Actions |
+| --- | --- | ---: | ---: |
+| North | Uttar Pradesh | 3 | 2 |
+| Central | Madhya Pradesh | 3 | 2 |
+| East | Odisha | 7 | 4 |
+| Northeast | Assam | 4 | 2 |
+| West | Maharashtra | 10 | 5 |
+| South | Tamil Nadu | 7 | 4 |
+| **Total** | | **34** | **19** |
 
-The 27 reviewed links consist of 12 that appear in the RSS snapshot and 15 from direct searches. Some direct searches preceded the feed run. Matching a link to the feed does not establish that it was discovered there first. Most reports are in English. Agrowon supplied Marathi coverage of the farm app launch.
+This is a purposive sample with one state per region. The first pass focused on Maharashtra, Odisha and Tamil Nadu. A second pass added three regions. The initial states had more search time. English reporting dominates, with some Marathi and Hindi coverage. The figures cannot support a ranking of state activity or policy effectiveness.
 
-Three items were set aside. The Tamil language technology budget did not identify a separate AI amount. The Ama Sathi article described a chatbot without specifying how it worked. The conference preview announced a meeting. The reasons and links remain in **data/reports.csv**.
+## Which category wins?
 
-## Add or change an entry
+The input lists plausible categories for one action, separated by `|`. A reviewer checks the action taken, rather than tagging every topic mentioned in the article. The first applicable category in this table wins.
 
-1. To fetch more leads for the same year, run `python collect.py`. The collector adds new Google News links to **data/rss.csv** and keeps old IDs. A failed query prints the state and error. Feed results change over time. The site stays unchanged until review and rebuild.
-2. Read the publisher's page. Check the state actor, action, AI connection and date. Add a row to **data/review.csv** with the direct URL and publisher details. For feed items use the RSS ID and leave the headline blank to reuse it. For other sources leave the ID blank and supply the headline. The state field must describe the government taking the action.
-3. Reuse an event ID for the same state, initiative and step. A different milestone gets a new row in **data/events.csv**. For an exclusion, give a reason and leave the event ID empty. The note explains the judgement behind each entry.
-4. Run the two rebuild commands and reopen **web/index.html**. Check the changed row and its links. Update the counts in this README if the sample changes. Local edits do not update the hosted copy. Publish only the contents of **web/** when ready.
+| Priority | Category | Evidence |
+| ---: | --- | --- |
+| 1 | Oversight | A binding rule, restriction or review body |
+| 2 | Policy | A policy, strategy or mission decision |
+| 3 | Budget | A separate funding allocation, sanction or release |
+| 4 | MoU | A cooperation agreement |
+| 5 | Infrastructure | A facility or shared platform |
+| 6 | Deployment | A specific service or programme, including public-sector training |
 
-## Checks and limits
+For example, Maharashtra signed an agreement for three centres. That event is an MoU. The agricultural policy included an outlay, so it counts once as Policy. Odisha's procurement directive set conditions on the use of external AI tools, so it falls under Oversight. The sample contains no separate Budget action. A proposed cyber lab mentioned in a budget speech stays under Infrastructure.
 
-- The date is the earliest selected report date for an action. Same-day ties use outlet name. An outlet that displays only an update date supplies the available date. The output uses YYYY-MM-DD. Blank, approximate, invalid and out-of-year dates stop the build.
-- RSS times are converted to Indian time. R099 illustrates why the review matters. The feed lists 17 September for the ET Enterprise AI story. The publisher shows 16 September. The earlier DT Next report on 15 September supplies the date for the committee entry.
-- State aliases such as TN and Tamil-Nadu are standardised. An unknown state or two states assigned to one event trigger an error. To add a state or change the year, update the state dictionary, search window and year check as applicable, then revise the page labels and tests.
-- The script strips common tracking parameters and collapses identical records. Conflicting decisions on the same URL stop the build. Grouping different headlines into one event depends on editorial review. A pair of outlets can carry the same wire copy.
-- Stage reflects what was known when the article appeared. A proposal can change later. An announcement from a project partner may omit problems. Publisher links may move or require a subscription.
+## How far had it progressed?
 
-## Authorship
+The stage describes the particular action at the time of reporting. A reviewer enters only milestones backed by the sources in the evidence field. The script chooses the highest supported stage for that action. It does not infer a stage from keywords in a headline.
 
-ChatGPT prepared this working version, including article selection, event decisions, summaries, code, tests and documentation. The Git bundle records those changes under the assistant's name. The tests exercise the software. A person still needs to check the reporting and decide what belongs in the final sample.
+| ID | Stage | Accepted evidence codes |
+| ---: | --- | --- |
+| 1 | Announced | `proposal` |
+| 2 | Approved | `approval`, `order` |
+| 3 | Initiated | `funds_released`, `signed`, `formed`, `started` |
+| 4 | Pilot | `pilot` for a confirmed trial |
+| 5 | Operational | `available` for confirmed access or `in_use` for documented use |
+
+A launch ceremony establishes at most that work started unless coverage confirms access or use. Nagpur's 23 police stations count as operational. The target of 1,100 stations does not. Stage IDs indicate order only. Do not average them across projects.
+
+An empty status means no interruption was recorded. Use `Pause reported`, `Paused` or `Cancelled` separately from the last supported stage. The Mumbai camera entry records a reported pause after an installation directive. No written cancellation was confirmed.
+
+## How the sample was assembled
+
+Google News RSS searches paired each state with AI terms and government, cabinet or budget. The English India feed yielded 302 distinct saved links across two collection passes. Targeted searches also located government, news and partner accounts. Only 37 reports went through the review table. Of those, 13 link to an RSS ID and 24 came through direct searches. Some outlets carry the same wire copy.
+
+Three articles remain in the log with exclusion reasons. A language technology budget gave no separate AI figure, a WhatsApp service lacked an explicit AI component in the selected report, and a conference preview contained no new decision.
+
+Coverage of the same state, initiative and milestone shares an event ID. The two reports on Odisha's May cabinet approval count once. The December portal launch is a different action. One article can support two events by listing both IDs with a `|` separator. The dashboard counts distinct article URLs in any filtered view.
+
+## Dates and checks
+
+- The date is the earliest selected publisher date, with outlet name breaking ties. When only an update date is available, that is the date used. An action may have occurred earlier.
+- RSS dates use Indian time. The ET Enterprise AI article R099 shows 16 September on the publisher page and 17 September in the feed. Both remain visible in the source log. DT Next reported the same committee on 15 September, which supplies the event date.
+- State aliases such as UP, U.P. and Uttar-Pradesh map to Uttar Pradesh. Unknown states, conflicting states, missing or approximate dates, unsupported labels and conflicting URL records stop the build for review.
+- The script strips common tracking parameters and collapses identical records. It cannot independently verify the truth of a claim or detect every syndicated article.
+
+## Working record
+
+ChatGPT prepared the initial code, data selection, summaries, tests and documentation. The first 14 local changes were replayed through the GitHub connection after an initial repository setup commit. Commit messages record the original author and local commit IDs. The subsequent work applies the six-category and five-stage rules discussed during review. The repository contains no private review documents or chat transcript.
