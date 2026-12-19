@@ -18,22 +18,22 @@ python pipeline.py
 python -m unittest -v
 ```
 
-The expected build result is `43 checked, 3 excluded, 40 reports, 22 actions`, alongside RSS candidate clustering (`302 leads -> 262 clusters`, `40` collapsed, `86` audited pairs) and reviewed benchmark output (`P=1.0 R=0.9474`, `TP=18 FP=0 FN=1`). The 22 tests cover aliases across Indian states and UTs, New Delhi disambiguation, date precision, AMP URL cleanup, conflicting records, exclusions, evidence rules, grouping, feed parsing, hybrid deduplication and agreement between the reviewed inputs and the published outputs.
+The expected build result is `43 checked, 3 excluded, 40 reports, 22 actions`, alongside RSS candidate clustering (`351 leads -> 310 clusters`, `41` collapsed, `92` audited pairs) and reviewed benchmark output (`P=1.0 R=0.9474`, `TP=18 FP=0 FN=1`). The 24 tests cover aliases across Indian states and UTs, New Delhi disambiguation, date precision, AMP URL cleanup, conflicting records, exclusions, evidence rules, grouping, feed parsing, state-targeted RSS collection, funnel summaries, hybrid deduplication and agreement between the reviewed inputs and the published outputs.
 
 | File | Role |
 | --- | --- |
-| `collect.py` | Optional Google News India RSS collection |
+| `collect.py` | Optional Google News India RSS collection (supports optional state arguments, e.g. `python collect.py Bihar`) |
 | `data/rss.csv` | Saved candidate links, headlines, outlets and feed dates |
 | `data/review.csv` | Publisher URLs, dates and inclusion decisions |
 | `data/events.csv` | One row per milestone, with candidate categories and evidence codes |
 | `pipeline.py` | Normalises articles, checks links and groups reports by action |
 | `dedup.py` | State/date blocking, hybrid TF-IDF + character 4-gram similarity and Union-Find clustering |
 | `classification.py` | Selects one category and the highest supported stage |
-| `analysis.py` | Counts distinct sources, actions by state and stage, and single-source entries |
-| `test_pipeline.py` | Offline checks, including Bihar cases and deduplication precision/clustering |
-| `data/reports.csv`, `data/dedup_audit.csv`, `ANALYSIS.md` | Generated source log, RSS similarity audit pairs and summary tables |
-| `web/state_ai.csv`, `web/data.js` | Generated action export and site data |
-| `web/index.html`, `web/app.js`, `web/style.css` | Existing static page, interactions and styles |
+| `analysis.py` | Generates per-state pipeline funnel, coverage by state, category × stage matrix and single-source entries |
+| `test_pipeline.py` | Offline checks across normalisation, collection, funnel summary, deduplication and Bihar cases |
+| `data/reports.csv`, `data/dedup_audit.csv`, `ANALYSIS.md` | Generated source log, RSS similarity audit pairs and funnel/summary tables |
+| `web/state_ai.csv`, `web/data.js` | Generated action export and site data (including funnel metrics) |
+| `web/index.html`, `web/app.js`, `web/style.css` | Static dashboard with funnel KPI cards, clickable `Category × Stage` matrix and filtered CSV export |
 
 ## Why these states
 
@@ -54,9 +54,9 @@ The sample covers six regions. Unequal search time, two eastern states and great
 
 ## Sources and collection
 
-Google News RSS provides dated leads without an API key. The saved feed contains 302 distinct URLs across the original six states. The optional command `python collect.py` searches all seven states now. It appends unseen URLs and converts feed timestamps to Indian Standard Time. The search combines the state name, AI or artificial intelligence, and government, cabinet or budget terms within the 2025 window.
+Google News RSS provides dated leads without an API key. The saved feed contains 351 distinct URLs across all seven states (302 from the original six states plus 49 fetched for Bihar via `python collect.py Bihar`). The optional command `python collect.py` searches all seven states by default or a subset passed as arguments. It appends unseen URLs and converts feed timestamps to Indian Standard Time. The search combines the state name, AI or artificial intelligence, and government, cabinet or budget terms within the 2025 window.
 
-Targeted searches supplied official notices, specialist reporting, partner announcements and regional-language coverage. Of the 43 reviewed articles, 13 link to saved RSS IDs and 30 came from direct searches. The 40 included reports split into 12 RSS-linked and 28 direct, including all six Bihar articles. The 302 leads are a candidate pool. Only the articles in the review log received an inclusion decision.
+Targeted searches supplied official notices, specialist reporting, partner announcements and regional-language coverage. Of the 43 reviewed articles, 13 link to saved RSS IDs and 30 came from direct searches. The 40 included reports split into 12 RSS-linked and 28 direct, including all six Bihar articles. The 351 leads are a candidate pool. Only the articles in the review log received an inclusion decision.
 
 The collector reads feed metadata. Article selection, interpretation, grouping and evidence coding are editorial steps recorded in the input CSVs. The build never infers approval from a headline. New feed hits cannot enter the output until a review row links them to an event.
 
@@ -68,7 +68,7 @@ Three reports remain visible in the source log with exclusion reasons. Tamil Nad
 
 1. **Normalise the publisher link.** Require a direct HTTPS link. Reject Google News redirects, strip leading `/amp/story/` prefixes, strip fragments and remove `utm_*`/`fbclid` parameters. Identical rows collapse. Conflicting decisions for the same URL stop the build.
 2. **Match state, initiative and milestone.** Give reports of the same action the same `event_id`. Odisha’s cabinet approval on 28–29 May appears once. Its December portal launch has a separate ID. A report covering two steps can list two IDs separated by a vertical bar. Counts of reports use unique URLs.
-3. **Cluster candidate duplicates (`dedup.py`).** Candidate feeds are blocked by canonical state and a ±5-day window, then scored using TF-IDF cosine similarity over stopword-filtered words and character 4-grams (plus URL path tokens on reviewed publisher links). Connected components at ≥0.32 collapse 302 RSS leads into 262 clusters (56 auto-merged and 30 borderline pairs in the 0.18–0.32 band exported to `data/dedup_audit.csv`), while evaluation against the 40 reviewed reports at 0.12 gives `P=1.000` (`18 TP, 0 FP`) and `R=0.9474` (`18/19`, missing one pair with zero headline/slug lexical overlap), keeping editorial `event_id` sign-off in the loop rather than blind auto-merging.
+3. **Cluster candidate duplicates (`dedup.py`).** Candidate feeds are blocked by canonical state and a ±5-day window, then scored using TF-IDF cosine similarity over stopword-filtered words and character 4-grams (plus URL path tokens on reviewed publisher links). Connected components at ≥0.32 collapse 351 RSS leads into 310 clusters (58 auto-merged and 34 borderline pairs in the 0.18–0.32 band exported to `data/dedup_audit.csv`), while evaluation against the 40 reviewed reports at 0.12 gives `P=1.000` (`18 TP, 0 FP`) and `R=0.9474` (`18/19`, missing one pair with zero headline/slug lexical overlap), keeping editorial `event_id` sign-off in the loop rather than blind auto-merging.
 4. **Resolve the state and date.** `ALL_STATES` normalises Indian states and UTs (such as `UP`/`U.P.` → `Uttar Pradesh`, `BR`/`बिहार` → `Bihar`), while `New Delhi` datelines require a Delhi state actor (`Delhi government`, `GNCTD`, `NCT of Delhi`) so central-government stories do not leak into state counts. `parse_date()` classifies explicit `exact`, `month`, `fiscal_year` (`FY2025-26`) and `missing` precision; `report_date()` stops the build unless an exact 2025 calendar date is present. The earliest included publisher date sets the action date, with outlet name breaking ties.
 5. **Keep the evidence trail.** The source log preserves the RSS date separately. For the Tamil Nadu hospital panel, ET Enterprise AI shows 16 September while its feed shows 17 September. DT Next reported the panel on 15 September, which sets the row date.
 
@@ -107,7 +107,7 @@ The highest supported code sets the stage. Stage numbers indicate order only. A 
 
 ## How to read the output
 
-The page shows reports alongside actions so repeated coverage is visible. Filter by state, category or stage and expand an entry to inspect its evidence note and publisher links. The CSV download always contains the full sample.
+The page displays four pipeline-funnel KPI cards, a clickable `Category × Stage` matrix, and state report-vs-action bars alongside individual entries. Filter by state, category, stage or matrix cell, expand an entry to inspect its evidence note and publisher links, and export either the full `state_ai.csv` or the filtered slice (`state_ai_filtered.csv`).
 
 | CSV fields | Meaning |
 | --- | --- |
