@@ -1,0 +1,3 @@
+[build]
+  command = "python pipeline.py"
+  publish = "web"

@@ -1,0 +1,54 @@
+State AI policy tracker
+
+Open web/index.html in your browser for a local preview.
+Open this whole project folder in VS Code to edit it.
+
+Where to edit
+  web/index.html     Page structure and labels
+  web/style.css      Colours, type and layout
+  web/app.js         Filters, chart and interactions
+  data/events.csv    Titles, summaries, stages and notes
+  data/review.csv    Report links and decisions
+  data/rss.csv       Saved feed of 150 leads
+  collect.py         Optional news collection
+  pipeline.py        Data cleaning, grouping and exports
+
+After editing the CSV inputs, run the following from this folder with Python 3.10 or newer.
+
+  python pipeline.py
+  python -m unittest -v
+
+Use py instead of python on Windows if needed. No packages to install.
+The script regenerates web/data.js, web/state_ai.csv and data/reports.csv.
+For HTML, CSS and JavaScript changes alone, just reload the page.
+
+Publish manually
+  1. Open https://app.netlify.com/drop in a desktop browser.
+  2. Drag just the web folder into the drop area. It contains index.html.
+  3. Check the new link in a signed-out browser and test the CSV button.
+  4. After more edits, upload the updated web folder to the same site's Deploys page.
+
+Keep the full ZIP and private folder off the public site. The original private
+preview is separate from your Netlify deployment.
+
+Git history and optional automatic deployment
+  To continue the existing Git history, do this before editing. From the extracted
+  project folder, clone the included bundle to a neighbouring directory.
+
+  git clone private/tracker.bundle ../my-tracker
+
+  Work in my-tracker and commit your own changes there. The bundle includes
+  the code, data and netlify.toml. Keep private documents in the original folder.
+  If you connect your repository to Netlify, netlify.toml rebuilds from the saved
+  data and sets web as the publish directory.
+
+Submission materials
+  private/SAFL_review.docx contains the rationale draft and evidence worksheet.
+  private/AI_record_partial.txt is incomplete. Add the rest of your conversation
+  and disclose what you used. This is an AI-generated working copy.
+  private/history.txt lists the supplied commits.
+  See README.md for the data rules and limitations.
+
+Netlify reference
+  https://docs.netlify.com/start/quickstarts/netlify-drop-quickstart/
+  https://docs.netlify.com/build/configure-builds/overview/
