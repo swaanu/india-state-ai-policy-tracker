@@ -3,7 +3,7 @@ import json
 import unittest
 from analysis import summary
 from classification import PRIORITY, classify
-from collect import new_items, parse_feed
+from collect import new_items, parse_feed, target_states
 from dedup import audit_reviewed, cluster_articles
 from pipeline import ROOT, WEB, article_url, build, parse_date, read_csv, report_date, reviewed_reports, state_name
 
@@ -96,8 +96,14 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(payload["rows"], rows)
         self.assertEqual(payload["sources"], sources)
         self.assertEqual(payload["notes"], {e["event_id"]: e["note"] for e in self.events})
-        self.assertEqual((ROOT / "ANALYSIS.md").read_text(encoding="utf-8"),
-                         summary(rows, sources, reports))
+        clusters, _ = cluster_articles(self.feed)
+        eval_stats = audit_reviewed(reports)
+        self.assertEqual(
+            (ROOT / "ANALYSIS.md").read_text(encoding="utf-8"),
+            summary(rows, sources, reports, feed=self.feed, clusters=clusters, dedup_stats=eval_stats),
+        )
+        self.assertIn("funnel", payload)
+        self.assertEqual(payload["funnel"]["rss_leads"], len(self.feed))
 
     def test_category_priority(self):
         for i, category in enumerate(PRIORITY):
@@ -192,6 +198,19 @@ class TrackerTests(unittest.TestCase):
     def test_amp_url_cleanup(self):
         raw = "https://www.newindianexpress.com/amp/story/states/odisha/2025/Sep/15/test?utm_source=x#top"
         self.assertEqual(article_url(raw), "https://www.newindianexpress.com/states/odisha/2025/Sep/15/test")
+
+    def test_funnel_table_in_summary(self):
+        reports = reviewed_reports(self.feed, self.review)
+        rows, sources = build(reports, self.events)
+        clusters, _ = cluster_articles(self.feed)
+        stats = audit_reviewed(reports)
+        md = summary(rows, sources, reports, feed=self.feed, clusters=clusters, dedup_stats=stats)
+        self.assertIn("## Pipeline funnel by state", md)
+        self.assertIn(f"| **Total** | **{len(self.feed)}** | **{len(clusters)}** | **{len(reports)}** |", md)
+
+    def test_collect_target_states(self):
+        self.assertEqual(target_states(["BR", "बिहार"]), ["Bihar"])
+        self.assertEqual(len(target_states([])), 7)
 
 
 if __name__ == "__main__":

@@ -633,5 +633,14 @@ const tracker = {
     "MoU",
     "Infrastructure",
     "Deployment"
-  ]
+  ],
+  "funnel": {
+    "rss_leads": 351,
+    "rss_clusters": 310,
+    "rss_collapsed": 41,
+    "reviewed": 43,
+    "excluded": 3,
+    "dedup_precision": 1.0,
+    "dedup_recall": 0.9474
+  }
 };

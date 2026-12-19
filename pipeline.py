@@ -189,8 +189,20 @@ def main():
     clusters, pairs = cluster_articles(feed)
     export_audit(DATA / "dedup_audit.csv", pairs)
     eval_stats = audit_reviewed(reports)
-    (ROOT / "ANALYSIS.md").write_text(summary(rows, sources, reports), encoding="utf-8")
-    data = dict(rows=rows, sources=sources, notes=notes, stages=STAGES, categories=PRIORITY)
+    (ROOT / "ANALYSIS.md").write_text(
+        summary(rows, sources, reports, feed=feed, clusters=clusters, dedup_stats=eval_stats),
+        encoding="utf-8",
+    )
+    funnel = dict(
+        rss_leads=len(feed),
+        rss_clusters=len(clusters),
+        rss_collapsed=len(feed) - len(clusters),
+        reviewed=len(reports),
+        excluded=sum(bool(r["exclude_reason"]) for r in reports),
+        dedup_precision=eval_stats["precision"],
+        dedup_recall=eval_stats["recall"],
+    )
+    data = dict(rows=rows, sources=sources, notes=notes, stages=STAGES, categories=PRIORITY, funnel=funnel)
     payload = json.dumps(data, ensure_ascii=False, indent=2)
     (WEB / "data.js").write_text(f"const tracker = {payload};\n", encoding="utf-8")
     used = sum(bool(report["event_id"]) for report in reports)

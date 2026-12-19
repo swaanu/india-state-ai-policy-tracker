@@ -2,6 +2,21 @@
 
 Of 43 reviewed articles, 40 cover **22 distinct actions in 7 states**. The [source log](data/reports.csv) records the reasons for 3 exclusions.
 
+## Pipeline funnel by state
+
+| State | RSS leads | Dedup clusters | Reviewed | Excluded | Included (RSS-linked) | Actions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Assam | 48 | 44 | 4 | 0 | 4 (1) | 2 |
+| Bihar | 49 | 48 | 6 | 0 | 6 (0) | 3 |
+| Madhya Pradesh | 50 | 46 | 3 | 0 | 3 (0) | 2 |
+| Maharashtra | 51 | 37 | 10 | 0 | 10 (5) | 5 |
+| Odisha | 45 | 37 | 9 | 2 | 7 (3) | 4 |
+| Tamil Nadu | 54 | 49 | 8 | 1 | 7 (3) | 4 |
+| Uttar Pradesh | 54 | 49 | 3 | 0 | 3 (0) | 2 |
+| **Total** | **351** | **310** | **43** | **3** | **40 (12)** | **22** |
+
+Automated blocking (`dedup.py`) collapsed **41** duplicate RSS headlines and achieved **P=1.000, R=0.947** (`TP=18, FP=0, FN=1`) on reviewed pairs.
+
 ## Coverage by state
 
 | State | Included reports | Actions | Actions with one report |

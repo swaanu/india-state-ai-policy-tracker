@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 from xml.etree import ElementTree
 
-from pipeline import DATA, STATES, read_csv
+from pipeline import DATA, STATES, read_csv, state_name
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -43,9 +43,15 @@ def new_items(saved, candidates):
             yield [f"R{number:03}", *item]
 
 
+def target_states(args):
+    if not args:
+        return sorted(set(STATES.values()))
+    return sorted({state_name(arg, sample_only=True) for arg in args})
+
+
 if __name__ == "__main__":
     candidates = []
-    for state in sorted(set(STATES.values())):
+    for state in target_states(sys.argv[1:]):
         try:
             candidates.extend(collect(state))
         except (OSError, ElementTree.ParseError) as error:
