@@ -187,7 +187,7 @@ const tracker = {
       "title": "MahaVistaar lets farmers ask questions in Marathi",
       "date": "2025-05-22",
       "source": "Agrowon",
-      "source_url": "https://agrowon.esakal.com/amp/story/agro-special/mahavistaar-app-launched-to-empower-farmers-with-instant-answers",
+      "source_url": "https://agrowon.esakal.com/agro-special/mahavistaar-app-launched-to-empower-farmers-with-instant-answers",
       "summary": "Maharashtra launched an app that combines a Marathi chatbot with weather forecasts and crop market prices.",
       "category": "Deployment",
       "stage_id": 5,
@@ -359,7 +359,7 @@ const tracker = {
         "source": "Agrowon",
         "date": "2025-05-22",
         "headline": "MahaVistar App : शेतकऱ्यांसाठी महाविस्तार अॅप झालं लॉन्च; बाजारभाव, हवामान अंदाज समजणार एका क्लिकवर",
-        "url": "https://agrowon.esakal.com/amp/story/agro-special/mahavistaar-app-launched-to-empower-farmers-with-instant-answers"
+        "url": "https://agrowon.esakal.com/agro-special/mahavistaar-app-launched-to-empower-farmers-with-instant-answers"
       },
       {
         "source": "Elets eGov",
@@ -407,7 +407,7 @@ const tracker = {
         "source": "The New Indian Express",
         "date": "2025-09-15",
         "headline": "Departments told to adopt AI tools for better service delivery",
-        "url": "https://www.newindianexpress.com/amp/story/states/odisha/2025/Sep/15/departments-told-to-adopt-ai-tools-for-better-service-delivery"
+        "url": "https://www.newindianexpress.com/states/odisha/2025/Sep/15/departments-told-to-adopt-ai-tools-for-better-service-delivery"
       }
     ],
     "spark-pilot": [

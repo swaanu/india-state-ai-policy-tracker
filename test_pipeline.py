@@ -5,7 +5,7 @@ from analysis import summary
 from classification import PRIORITY, classify
 from collect import new_items, parse_feed
 from dedup import audit_reviewed, cluster_articles
-from pipeline import ROOT, WEB, build, read_csv, report_date, reviewed_reports, state_name
+from pipeline import ROOT, WEB, article_url, build, parse_date, read_csv, report_date, reviewed_reports, state_name
 
 
 class TrackerTests(unittest.TestCase):
@@ -174,6 +174,24 @@ class TrackerTests(unittest.TestCase):
         stats = audit_reviewed(reports, threshold=0.12, window=5)
         self.assertEqual(stats["fp"], 0)
         self.assertGreaterEqual(stats["recall"], 0.90)
+
+    def test_date_precision(self):
+        self.assertEqual(parse_date("22nd May, 2025"), ("2025-05-22", "exact"))
+        self.assertEqual(parse_date("May 2025"), ("2025-05", "month"))
+        self.assertEqual(parse_date("FY 2025-26"), ("FY2025-26", "fiscal_year"))
+        self.assertEqual(parse_date(""), ("", "missing"))
+        with self.assertRaises(ValueError):
+            parse_date("31 Feb 2025")
+
+    def test_all_india_and_delhi_guard(self):
+        self.assertEqual(state_name("Karnataka"), "Karnataka")
+        self.assertEqual(state_name("New Delhi", "Delhi government approves AI policy"), "Delhi")
+        with self.assertRaises(ValueError):
+            state_name("New Delhi", "MeitY launches IndiaAI Mission in New Delhi")
+
+    def test_amp_url_cleanup(self):
+        raw = "https://www.newindianexpress.com/amp/story/states/odisha/2025/Sep/15/test?utm_source=x#top"
+        self.assertEqual(article_url(raw), "https://www.newindianexpress.com/states/odisha/2025/Sep/15/test")
 
 
 if __name__ == "__main__":

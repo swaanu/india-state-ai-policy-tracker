@@ -13,32 +13,90 @@ from dedup import audit_reviewed, cluster_articles, export_audit
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 WEB = ROOT / "web"
-STATES = {
-    "odisha": "Odisha", "od": "Odisha", "orissa": "Odisha",
-    "maharashtra": "Maharashtra", "mh": "Maharashtra", "maha": "Maharashtra",
-    "tamilnadu": "Tamil Nadu", "tn": "Tamil Nadu",
+ALL_STATES = {
+    "andhrapradesh": "Andhra Pradesh", "ap": "Andhra Pradesh",
+    "arunachalpradesh": "Arunachal Pradesh", "ar": "Arunachal Pradesh",
     "assam": "Assam", "as": "Assam",
     "bihar": "Bihar", "br": "Bihar", "बिहार": "Bihar",
+    "chhattisgarh": "Chhattisgarh", "cg": "Chhattisgarh",
+    "goa": "Goa", "ga": "Goa",
+    "gujarat": "Gujarat", "gj": "Gujarat",
+    "haryana": "Haryana", "hr": "Haryana",
+    "himachalpradesh": "Himachal Pradesh", "hp": "Himachal Pradesh",
+    "jharkhand": "Jharkhand", "jh": "Jharkhand",
+    "karnataka": "Karnataka", "ka": "Karnataka",
+    "kerala": "Kerala", "kl": "Kerala",
     "madhyapradesh": "Madhya Pradesh", "mp": "Madhya Pradesh",
-    "uttarpradesh": "Uttar Pradesh", "up": "Uttar Pradesh"
+    "maharashtra": "Maharashtra", "mh": "Maharashtra", "maha": "Maharashtra",
+    "manipur": "Manipur", "mn": "Manipur",
+    "meghalaya": "Meghalaya", "ml": "Meghalaya",
+    "mizoram": "Mizoram", "mz": "Mizoram",
+    "nagaland": "Nagaland", "nl": "Nagaland",
+    "odisha": "Odisha", "od": "Odisha", "orissa": "Odisha",
+    "punjab": "Punjab", "pb": "Punjab",
+    "rajasthan": "Rajasthan", "rj": "Rajasthan",
+    "sikkim": "Sikkim", "sk": "Sikkim",
+    "tamilnadu": "Tamil Nadu", "tn": "Tamil Nadu",
+    "telangana": "Telangana", "tg": "Telangana", "ts": "Telangana",
+    "tripura": "Tripura", "tr": "Tripura",
+    "uttarpradesh": "Uttar Pradesh", "up": "Uttar Pradesh",
+    "uttarakhand": "Uttarakhand", "uk": "Uttarakhand",
+    "westbengal": "West Bengal", "wb": "West Bengal",
+    "delhi": "Delhi", "dl": "Delhi", "nctofdelhi": "Delhi", "gnctd": "Delhi",
+    "jammuandkashmir": "Jammu and Kashmir", "jk": "Jammu and Kashmir",
+    "ladakh": "Ladakh", "la": "Ladakh",
+    "chandigarh": "Chandigarh", "ch": "Chandigarh",
+    "puducherry": "Puducherry", "py": "Puducherry",
 }
 
+STATES = {k: v for k, v in ALL_STATES.items() if v in {
+    "Assam", "Bihar", "Madhya Pradesh", "Maharashtra",
+    "Odisha", "Tamil Nadu", "Uttar Pradesh"
+}}
 
-def state_name(value):
+DELHI_STATE_RE = re.compile(r"\b(delhi\s+(govt|government|cabinet|cm)|gnctd|nct\s+of\s+delhi)\b", re.I)
+
+
+def state_name(value, context="", sample_only=False):
     key = re.sub(r"[\s.-]", "", value.lower())
-    if key not in STATES:
+    if key == "newdelhi":
+        if not DELHI_STATE_RE.search(context):
+            raise ValueError(f"Ambiguous New Delhi dateline without state actor: {value}")
+        canonical = "Delhi"
+    elif key in ALL_STATES:
+        canonical = ALL_STATES[key]
+    else:
         raise ValueError(f"Check state: {value}")
-    return STATES[key]
+    if sample_only and canonical not in STATES.values():
+        raise ValueError(f"Outside active sample: {canonical}")
+    return canonical
+
+
+def parse_date(value):
+    text = value.strip()
+    if not text:
+        return "", "missing"
+    clean = re.sub(r"(?<=\d)(st|nd|rd|th)\b|,", "", text, flags=re.I)
+    for fmt in ("%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%b %d %Y", "%B %d %Y"):
+        try:
+            return datetime.strptime(clean, fmt).date().isoformat(), "exact"
+        except ValueError:
+            continue
+    for fmt in ("%B %Y", "%b %Y", "%Y-%m"):
+        try:
+            return datetime.strptime(clean, fmt).strftime("%Y-%m"), "month"
+        except ValueError:
+            continue
+    if re.fullmatch(r"FY\s*20\d{2}-\d{2}", text, flags=re.I):
+        return text.upper().replace(" ", ""), "fiscal_year"
+    raise ValueError(f"Invalid date: {value!r}")
 
 
 def report_date(value):
-    clean = re.sub(r"(?<=\d)(st|nd|rd|th)\b|,", "", value.strip(), flags=re.I)
-    for fmt in ("%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%b %d %Y", "%B %d %Y"):
-        try:
-            return datetime.strptime(clean, fmt).date().isoformat()
-        except ValueError:
-            continue
-    raise ValueError(f"Check missing or approximate date: {value!r}")
+    iso, precision = parse_date(value)
+    if precision != "exact":
+        raise ValueError(f"Check missing or approximate date: {value!r}")
+    return iso
 
 
 def read_csv(name):
@@ -57,9 +115,10 @@ def article_url(value):
     url = urlsplit(value.strip())
     if url.scheme != "https" or not url.hostname or url.hostname == "news.google.com":
         raise ValueError(f"Use a direct publisher URL: {value}")
+    path = re.sub(r"^/amp/story/", "/", url.path)
     pairs = [(k, v) for k, v in parse_qsl(url.query, keep_blank_values=True)
              if not k.lower().startswith("utm_") and k.lower() != "fbclid"]
-    return url._replace(query=urlencode(pairs), fragment="").geturl()
+    return url._replace(path=path, query=urlencode(pairs), fragment="").geturl()
 
 
 def reviewed_reports(feed, review):
