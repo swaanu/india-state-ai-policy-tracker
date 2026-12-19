@@ -12,7 +12,10 @@ WEB = ROOT / "web"
 STATES = {
     "odisha": "Odisha", "od": "Odisha", "orissa": "Odisha",
     "maharashtra": "Maharashtra", "mh": "Maharashtra", "maha": "Maharashtra",
-    "tamilnadu": "Tamil Nadu", "tn": "Tamil Nadu"
+    "tamilnadu": "Tamil Nadu", "tn": "Tamil Nadu",
+    "assam": "Assam", "as": "Assam",
+    "madhyapradesh": "Madhya Pradesh", "mp": "Madhya Pradesh",
+    "uttarpradesh": "Uttar Pradesh", "up": "Uttar Pradesh"
 }
 
 

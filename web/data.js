@@ -37,6 +37,30 @@ const tracker = {
       "event_id": "crimeos-announcement"
     },
     {
+      "state": "Assam",
+      "title": "Assam signs an AI agreement with Google",
+      "date": "2025-11-12",
+      "source": "The Times of India",
+      "source_url": "https://timesofindia.indiatimes.com/city/guwahati/assam-signs-mou-with-google-to-improve-administration-with-ai/articleshow/125255517.cms",
+      "summary": "The state and Google agreed to work on training officials, guidelines for AI use and a centre for government projects.",
+      "category": "MoU",
+      "stage": "Signed",
+      "report_count": 2,
+      "event_id": "assam-google"
+    },
+    {
+      "state": "Madhya Pradesh",
+      "title": "Indore police offer cyber safety advice through Safe Clicks",
+      "date": "2025-10-02",
+      "source": "NDTV MP Chhattisgarh",
+      "source_url": "https://mpcg.ndtv.in/madhya-pradesh-news/madhya-pradesh-cm-mohan-yadav-performs-shastra-puja-recalls-operation-sindoor-launches-ai-chatbot-in-indore-9386317",
+      "summary": "Residents could ask an AI chatbot about online fraud through WhatsApp or the web.",
+      "category": "Deployment",
+      "stage": "In use",
+      "report_count": 2,
+      "event_id": "safe-clicks"
+    },
+    {
       "state": "Tamil Nadu",
       "title": "Tamil Nadu forms a panel to review AI in public hospitals",
       "date": "2025-09-15",
@@ -109,6 +133,30 @@ const tracker = {
       "event_id": "mahavistaar-launch"
     },
     {
+      "state": "Uttar Pradesh",
+      "title": "Uttar Pradesh begins AI Pragya training for officials",
+      "date": "2025-05-21",
+      "source": "The Times of India",
+      "source_url": "https://timesofindia.indiatimes.com/city/lucknow/up-govt-kicks-off-ai-pragya-training-for-joint-secys/articleshow/121300415.cms",
+      "summary": "The state held a session for joint secretaries on AI and related digital skills.",
+      "category": "Deployment",
+      "stage": "Started",
+      "report_count": 1,
+      "event_id": "ai-pragya"
+    },
+    {
+      "state": "Madhya Pradesh",
+      "title": "Madhya Pradesh tests forest alerts in five divisions",
+      "date": "2025-04-29",
+      "source": "Business Standard",
+      "source_url": "https://www.business-standard.com/india-news/mp-first-state-to-launch-ai-based-real-time-forest-alert-system-officials-125042900640_1.html",
+      "summary": "The forest department combined satellite images and field reports to flag possible encroachment and forest loss.",
+      "category": "Deployment",
+      "stage": "Pilot",
+      "report_count": 1,
+      "event_id": "forest-pilot"
+    },
+    {
       "state": "Odisha",
       "title": "Odisha starts training civil servants to use AI",
       "date": "2025-04-21",
@@ -131,6 +179,30 @@ const tracker = {
       "stage": "Signed",
       "report_count": 2,
       "event_id": "microsoft-mou"
+    },
+    {
+      "state": "Assam",
+      "title": "Assam proposes a police lab to examine deepfakes",
+      "date": "2025-03-10",
+      "source": "The Times of India",
+      "source_url": "https://timesofindia.indiatimes.com/city/guwahati/with-rs-2-6l-cr-budget-assam-launches-satellite-plans-green-ai-innovation/articleshow/118856827.cms",
+      "summary": "The finance minister encouraged Assam Police to set up a lab for cyber surveillance and deepfake detection in her budget speech.",
+      "category": "Infrastructure",
+      "stage": "Proposed",
+      "report_count": 2,
+      "event_id": "assam-lab"
+    },
+    {
+      "state": "Uttar Pradesh",
+      "title": "Police use AI cameras to monitor crowds at the Maha Kumbh",
+      "date": "2025-02-24",
+      "source": "The New Indian Express",
+      "source_url": "https://www.newindianexpress.com/india/2025/Feb/24/interview-ai-played-key-role-in-managing-63-crore-mahakumbh-crowd-prayagraj-adg",
+      "summary": "Police in Prayagraj used camera feeds and crowd analysis software to track congestion during the gathering.",
+      "category": "Deployment",
+      "stage": "In use",
+      "report_count": 2,
+      "event_id": "kumbh-cameras"
     },
     {
       "state": "Maharashtra",
@@ -327,6 +399,78 @@ const tracker = {
         "headline": "Tamil Nadu launches new CSR and AI-led land-use data platforms",
         "url": "https://www.newindianexpress.com/states/tamil-nadu/2025/Dec/23/tamil-nadu-launches-new-csr-andai-led-land-use-data-platforms"
       }
+    ],
+    "assam-google": [
+      {
+        "source": "The Times of India",
+        "date": "2025-11-12",
+        "headline": "Assam signs MoU with Google to improve administration with AI",
+        "url": "https://timesofindia.indiatimes.com/city/guwahati/assam-signs-mou-with-google-to-improve-administration-with-ai/articleshow/125255517.cms"
+      },
+      {
+        "source": "Nagaland Post",
+        "date": "2025-11-13",
+        "headline": "Assam signs MoU with Google to improve administration with AI",
+        "url": "https://nagalandpost.com/assam-signs-mou-with-google-to-improve-administration-with-ai/"
+      }
+    ],
+    "assam-lab": [
+      {
+        "source": "The Times of India",
+        "date": "2025-03-10",
+        "headline": "With Rs 2.6L-cr budget, Assam launches satellite plans, green & AI innovation",
+        "url": "https://timesofindia.indiatimes.com/city/guwahati/with-rs-2-6l-cr-budget-assam-launches-satellite-plans-green-ai-innovation/articleshow/118856827.cms"
+      },
+      {
+        "source": "The Week",
+        "date": "2025-03-10",
+        "headline": "Assam mulls India's first AI lab for cyber surveillance",
+        "url": "https://www.theweek.in/wire-updates/business/2025/03/10/cal48-as-budget-ai.html"
+      }
+    ],
+    "forest-pilot": [
+      {
+        "source": "Business Standard",
+        "date": "2025-04-29",
+        "headline": "MP first state to launch AI-based real-time forest alert system: Officials",
+        "url": "https://www.business-standard.com/india-news/mp-first-state-to-launch-ai-based-real-time-forest-alert-system-officials-125042900640_1.html"
+      }
+    ],
+    "safe-clicks": [
+      {
+        "source": "NDTV MP Chhattisgarh",
+        "date": "2025-10-02",
+        "headline": "CM मोहन यादव ने शस्त्र पूजन कर याद किया ‘ऑपरेशन सिंदूर’, इंदौर में साइबर सुरक्षा चैटबॉट लॉन्च",
+        "url": "https://mpcg.ndtv.in/madhya-pradesh-news/madhya-pradesh-cm-mohan-yadav-performs-shastra-puja-recalls-operation-sindoor-launches-ai-chatbot-in-indore-9386317"
+      },
+      {
+        "source": "The Tribune",
+        "date": "2025-10-03",
+        "headline": "Indore Police Commissionerate Becomes First to Launch AI Chatbot ‘Safe Clicks’ in Madhya Pradesh",
+        "url": "https://www.tribuneindia.com/news/business/indore-police-commissionerate-becomes-first-to-launch-ai-chatbot-safe-clicks-in-madhya-pradesh/"
+      }
+    ],
+    "kumbh-cameras": [
+      {
+        "source": "The New Indian Express",
+        "date": "2025-02-24",
+        "headline": "INTERVIEW | AI played key role in managing 63 crore Mahakumbh crowd: Prayagraj ADG",
+        "url": "https://www.newindianexpress.com/india/2025/Feb/24/interview-ai-played-key-role-in-managing-63-crore-mahakumbh-crowd-prayagraj-adg"
+      },
+      {
+        "source": "The Times of India",
+        "date": "2025-02-27",
+        "headline": "How technology helped cops manage crowd during 45-dayt Maha Kumbh",
+        "url": "https://timesofindia.indiatimes.com/city/allahabad/how-technology-helped-cops-manage-crowd-during-45-dayt-maha-kumbh/articleshow/118586929.cms"
+      }
+    ],
+    "ai-pragya": [
+      {
+        "source": "The Times of India",
+        "date": "2025-05-21",
+        "headline": "UP govt kicks off AI Pragya training for joint secys",
+        "url": "https://timesofindia.indiatimes.com/city/lucknow/up-govt-kicks-off-ai-pragya-training-for-joint-secys/articleshow/121300415.cms"
+      }
     ]
   },
   "notes": {
@@ -342,6 +486,12 @@ const tracker = {
     "health-panel": "The entry covers the committee. Hospital trials mentioned in the same coverage are background.",
     "crimeos-announcement": "The partner announcement gives both figures. The larger one describes the proposed reach at the time.",
     "mission-portal": "Both headlines focus on a school curriculum proposal. The text of each article also confirms the portal launch.",
-    "tinai": "The same report covers a portal for corporate donations. Only the land use platform has an explicit AI component."
+    "tinai": "The same report covers a portal for corporate donations. Only the land use platform has an explicit AI component.",
+    "assam-google": "The signed agreement does not establish that the centre had opened or that the guidelines had taken effect.",
+    "assam-lab": "The speech described a proposed facility. Neither report identified a separate allocation for the lab.",
+    "forest-pilot": "The article describes a five-division trial. Statewide use was still a plan.",
+    "safe-clicks": "The Hindi report documents the launch. The additional account describes how residents could access the service.",
+    "kumbh-cameras": "The reports establish use during the event. They do not measure whether the system prevented harm or remained in use afterwards.",
+    "ai-pragya": "The programme’s training target is separate from the number of people who completed a session."
   }
 };
