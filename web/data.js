@@ -113,6 +113,20 @@ const tracker = {
       "event_id": "odisha-tools"
     },
     {
+      "state": "Bihar",
+      "title": "Bihar signs a BHASHINI agreement for land records",
+      "date": "2025-07-04",
+      "source": "Press Information Bureau",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2142209&lang=2&reg=48",
+      "summary": "The Revenue and Land Reforms Department agreed to use AI to convert old land records from Kaithi script to Devanagari.",
+      "category": "MoU",
+      "stage_id": 3,
+      "stage": "Initiated",
+      "status": "",
+      "report_count": 2,
+      "event_id": "bihar-bhashini"
+    },
+    {
       "state": "Maharashtra",
       "title": "Maharashtra approves an AI policy for agriculture",
       "date": "2025-06-17",
@@ -509,6 +523,20 @@ const tracker = {
         "headline": "UP govt kicks off AI Pragya training for joint secys",
         "url": "https://timesofindia.indiatimes.com/city/lucknow/up-govt-kicks-off-ai-pragya-training-for-joint-secys/articleshow/121300415.cms"
       }
+    ],
+    "bihar-bhashini": [
+      {
+        "source": "Press Information Bureau",
+        "date": "2025-07-04",
+        "headline": "Bihar Signs MoU with BHASHINI to Translate Kaithi Script Records Using AI",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2142209&lang=2&reg=48"
+      },
+      {
+        "source": "The Times of India",
+        "date": "2025-07-05",
+        "headline": "Govt to translate Kaithi script records into Devanagari",
+        "url": "https://timesofindia.indiatimes.com/city/patna/govt-to-translate-kaithi-script-records-into-devanagari/articleshow/122255495.cms"
+      }
     ]
   },
   "notes": {
@@ -530,7 +558,8 @@ const tracker = {
     "forest-pilot": "The article describes a five-division trial. Statewide use was still a plan.",
     "safe-clicks": "The Hindi report documents the launch. The additional account describes how residents could access the service.",
     "kumbh-cameras": "The reports establish use during the event. They do not measure whether the system prevented harm or remained in use afterwards.",
-    "ai-pragya": "The programme’s training target is separate from the number of people who completed a session."
+    "ai-pragya": "The programme’s training target is separate from the number of people who completed a session.",
+    "bihar-bhashini": "The two reports cover the same signing. Neither confirms that landowners could access converted records."
   },
   "stages": [
     "Announced",
